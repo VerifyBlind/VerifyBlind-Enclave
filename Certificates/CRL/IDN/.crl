@@ -29,14 +29,14 @@
 <meta name="twitter:image" content="https://www.imigrasi.go.id/images/thumbnail_1200x630_seo.jpg">
 <meta name="google-site-verification" content="9oGmMCllhGyHkLsou-mO9ce3Z0P-tW0KhmfMlBUNAZ4">
 <meta name="csrf-param" content="dirjen_imigrasi-FRONTEND-CSRF">
-<meta name="csrf-token" content="7C8K5bAeN_6hzlD3y-ITz9Oo5g43LnLbOycWOv8-wTqqdjiKwW1NrPH-HbiNr2SkocaBRkRbBpcJRF1DymjwCw==">
+<meta name="csrf-token" content="STP9XAuzjIeKBRH0SxF7_z-iGtswoCfcvEBrQngFIpk-dKckY9T8tOFLIYQKJRG3Cud8nUL6TavOJRt7O0trwQ==">
 
-<link href="/assets/74b906bf/fe/slider/keen-slider.min.css?v=1796361621" rel="stylesheet">
+<link href="/assets/3e9d7026/fe/slider/keen-slider.min.css?v=1796781265" rel="stylesheet">
 <link href="/assets/345aa491/themes/smoothness/jquery-ui.css?v=1757531572" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&amp;display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.2/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link href="/assets/c5556f58/css/flaticon.min.css?v=1796361621" rel="stylesheet">
+<link href="/assets/8f7119c1/css/flaticon.min.css?v=1796781264" rel="stylesheet">
 <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/glightbox@3.2.0/dist/css/glightbox.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" rel="stylesheet">
@@ -44,12 +44,12 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.27/dist/sweetalert2.min.css" rel="stylesheet">
 <link href="https://fonts.cdnfonts.com/css/bellerose" rel="stylesheet">
-<link href="/assets/c5556f58/main.css?v=1796361621" rel="stylesheet">
-<link href="/assets/c5556f58/css/styles.css?v=1796361621" rel="stylesheet">
-<link href="/assets/c5556f58/css/hyperlink-popup.css?v=1796361621" rel="stylesheet">
-<link href="/assets/c5556f58/css/ai-loading.css?v=1796361621" rel="stylesheet">
-<link href="/assets/c5556f58/css/search-ai-ui2.css?v=1796361621" rel="stylesheet">
-<link href="/assets/74b906bf/frontend.css?v=1796361621" rel="stylesheet">
+<link href="/assets/8f7119c1/main.css?v=1796781264" rel="stylesheet">
+<link href="/assets/8f7119c1/css/styles.css?v=1796781264" rel="stylesheet">
+<link href="/assets/8f7119c1/css/hyperlink-popup.css?v=1796781264" rel="stylesheet">
+<link href="/assets/8f7119c1/css/ai-loading.css?v=1796781264" rel="stylesheet">
+<link href="/assets/8f7119c1/css/search-ai-ui2.css?v=1796781264" rel="stylesheet">
+<link href="/assets/3e9d7026/frontend.css?v=1796781265" rel="stylesheet">
 <style>
     @media (max-width: 1000px) {
         #search-ai-result{
@@ -706,7 +706,7 @@
 			<a href="https://www.imigrasi.go.id"><img alt=""></a>
 			
 									<div>
-						<img src="/assets/c5556f58/img/logo_header_2025.webp" style="height: 40px;">	
+						<img src="/assets/8f7119c1/img/logo_header_2025.webp" style="height: 40px;">	
 					</div>
 					<div style="white-space: nowrap;">
 						<p class="m-0 user-select-none" style="font-size: 12px;">Kementerian Imigrasi dan Pemasyarakatan Republik Indonesia</p><p class="m-0 user-select-none" style="font-size: 16px;">Direktorat Jenderal Imigrasi</p>					</div>
@@ -882,7 +882,7 @@
 	</div> -->
 	<div class="container pt-5 d-none d-print-block">
 		<div class="d-flex align-items-center justify-content-between">
-			<a class="logo d-flex align-items-center" href="//" data-pjax="0"><img src="/assets/c5556f58//img/logo.svg" alt="Direktorat Jenderal Imigrasi"></a>		</div>
+			<a class="logo d-flex align-items-center" href="//" data-pjax="0"><img src="/assets/8f7119c1//img/logo.svg" alt="Direktorat Jenderal Imigrasi"></a>		</div>
 	</div>
 
 	
@@ -1424,7 +1424,7 @@ Disclaimer : Harap dicatat bahwa Imtelligence adalah model bahasa kecerdasan bua
                 <div class="bubble">
                     <div class="left">
                         <div class="logo">
-                            <img style="width: 24px;" src="/assets/74b906bf/logos/imtell-icon.svg" alt="">
+                            <img style="width: 24px;" src="/assets/3e9d7026/logos/imtell-icon.svg" alt="">
                         </div>
                         <div class="brand">Imtelligence</div>
                     </div>
@@ -1727,6 +1727,74 @@ Disclaimer : Harap dicatat bahwa Imtelligence adalah model bahasa kecerdasan bua
                                             <div class="keen-slider__slide">
                             <div class="card ms-3 mt-3 keen-item" onmouseover="keenMouseIn(this)" onmouseleave="keenMouseOut(this)" style="width: 90%;">
                                 <div class="position-relative">
+                                <img class="h-100 object-fit-cover w-100 mb-3 lazy-img" alt="Tergiur Gaji 45 Juta Rupiah per Bulan, Dua WNI Hendak Jadi Tentara Bayaran Rusia Digagalkan Imigrasi Ngurah Rai " data-src="/upload/2024/Berita%20Siaran%20Pers/November/2%202.jpg?width=400" style="height: 200px !important;">                                <div
+                                    class="badge bg-biru-muda rounded-0 small position-absolute top-0 start-0 m-2 text-uppercase">
+                                    Siaran Pers                                </div>
+                                </div>
+                                <div class="card-body m-0 mt-0">
+                                    <p class="text-muted mb-1" style="font-size: 12px;">
+                                        2 Des 2026                                    </p>    
+                                                                        <h5 class="card-title p-0 mb-3 line-clamp-2" style="font-size: 14px !important;">Tergiur Gaji 45 Juta Rupiah per Bulan, Dua WNI Hendak Jadi Tentara Bayaran Rusia Digagalkan Imigrasi Ngurah Rai </h5>
+                                    <div class="p-0 m-0 mb-3 line-clamp-6" style="font-size: 12px !important;line-height: 1.25rem; color: rgb(107 114 128 / var(--tw-text-opacity, 1)); text-align: justify;">
+                                        BADUNG — Kantor Imigrasi Ngurah Rai menggagalkan keberangkatan dua warga negara Indonesia (WNI) yang terindikasi hendak bergabung sebagai tentara bayaran Rusia. Keduanya ditunda keberangkatannya oleh petugas Imigrasi di Bandara Internasional I Gusti Ngurah Rai, Bali, pada Selasa (01/12/2026) malam. Mereka mengaku dijanjikan gaji sebesar Rp45 juta per bulan oleh agen yang mengurus keberangkatannya.Kedua WNI berinisial S (37) dan R (28) tersebut rencananya bertolak menuju Istanbul, Turki, menggunakan penerbangan Turkish Airlines TK67. Saat menjalani pemeriksaan keimigrasian, keduanya mengaku akan berlibur selama 10 hari di Turki. Namun, petugas mulai menaruh curiga lantaran keduanya tidak mampu menjelaskan destinasi wisata yang akan dikunjungi.Petugas Imigrasi Ngurah Rai kemudian melakukan pemeriksaan lebih mendalam. Dari hasil pemeriksaan tersebut, keduanya mengakui bahwa tujuan sebenarnya adalah bergabung dengan militer Rusia. Meski tidak memiliki tiket penerbangan lanjutan, keduanya mengaku telah dijanjikan bantuan oleh agen yang berada di Turki untuk melanjutkan perjalanan menuju Rusia.Atas temuan tersebut, Imigrasi Ngurah Rai segera melakukan penundaan keberangkatan dan berkoordinasi dengan Polres Bandara Ngurah Rai. Kedua WNI beserta dokumen perjalanannya kemudian diserahkan kepada pihak kepolisian untuk menjalani pemeriksaan lebih lanjut.Kepala Kantor Imigrasi Ngurah Rai menegaskan bahwa penundaan keberangkatan bukanlah upaya untuk mempersulit masyarakat bepergian ke luar negeri, melainkan bentuk nyata kehadiran negara dalam melindungi warga negaranya.“Imigrasi tidak bermaksud mempersulit masyarakat yang ingin bepergian ke luar negeri. Justru melalui pemeriksaan keimigrasian, kami berupaya melindungi masyarakat dari berbagai risiko yang dapat mengancam keselamatan dan masa depan mereka. Jangan sampai iming-iming penghasilan tinggi membuat warga negara kita terjebak dalam konflik bersenjata dan mempertaruhkan nyawa,” ujarnya.Sebagai langkah pengawasan lanjutan, kedua WNI tersebut secara otomatis akan dimasukkan ke dalam daftar Subject of Interest (SoI) pada sistem keimigrasian. Langkah ini memungkinkan petugas Imigrasi di seluruh Tempat Pemeriksaan Imigrasi (TPI) di Indonesia mendeteksi apabila keduanya kembali mencoba berangkat ke luar negeri melalui pintu perlintasan lainnya.Sebagai penjaga pintu gerbang negara, selain bertugas memastikan kelengkapan dokumen perjalanan, Imigrasi juga berperan strategis dalam menjaga kedaulatan negara, keamanan nasional, serta memberikan perlindungan kepada warga negara Indonesia sejalan dengan semangat Imigrasi untuk Rakyat."Masyarakat kami imbau untuk tidak mudah tergiur tawaran penghasilan tinggi yang tidak sebanding dengan risiko kehilangan nyawa maupun status kewarganegaraan," tutup Novyandri.&nbsp;02 November 2026Humas Direktorat Jenderal Imigrasi&nbsp;                                    </div>
+                                    <a href="/siaran_pers/tergiur-gaji-45-juta-rupiah-per-bulan-dua-wni-hendak-jadi-tentara-bayaran-rusia-digagalkan-imigrasi-ngurah-rai" class="btn" style="background-color: var(--color-biru-tua); color: white; font-size: 14px !important;">Baca Selengkapnya <i class="bi bi-arrow-right"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                                            <div class="keen-slider__slide">
+                            <div class="card ms-3 mt-3 keen-item" onmouseover="keenMouseIn(this)" onmouseleave="keenMouseOut(this)" style="width: 90%;">
+                                <div class="position-relative">
+                                <img class="h-100 object-fit-cover w-100 mb-3 lazy-img" alt="Imigrasi Ngurah Rai Kembali Gagalkan Keberangkatan WNI Terindikasi Gabung Militer Rusia " data-src="/upload/2024/Berita%20Siaran%20Pers/November/WhatsApp%20Image%202026-11-30%20at%2013.42.50.jpeg?width=400" style="height: 200px !important;">                                <div
+                                    class="badge bg-biru-muda rounded-0 small position-absolute top-0 start-0 m-2 text-uppercase">
+                                    Siaran Pers                                </div>
+                                </div>
+                                <div class="card-body m-0 mt-0">
+                                    <p class="text-muted mb-1" style="font-size: 12px;">
+                                        30 Nov 2026                                    </p>    
+                                                                        <h5 class="card-title p-0 mb-3 line-clamp-2" style="font-size: 14px !important;">Imigrasi Ngurah Rai Kembali Gagalkan Keberangkatan WNI Terindikasi Gabung Militer Rusia </h5>
+                                    <div class="p-0 m-0 mb-3 line-clamp-6" style="font-size: 12px !important;line-height: 1.25rem; color: rgb(107 114 128 / var(--tw-text-opacity, 1)); text-align: justify;">
+                                        BADUNG – Kantor Imigrasi Ngurah Rai menggagalkan keberangkatan seorang Warga Negara Indonesia (WNI) yang terindikasi hendak bergabung dengan militer Rusia &nbsp;pada Minggu (29/11/2026). Pembatalan ini merupakan kasus ketiga yang ditindak oleh Imigrasi Ngurah Rai. Sebelumnya, dua WNI lain dengan dugaan serupa digagalkan oleh Imigrasi Ngurah Rai pada 21 November 2026.Seorang pria asal Surabaya, S (37), hendak bertolak menuju Istanbul, Turki menggunakan penerbangan Turkish Airlines TK67. Ketika S menjalani pemeriksaan keimigrasian, petugas mendeteksinya sebagai Subject of Interest (SoI) sehingga dilakukan pemeriksaan lanjutan.“S mengaku akan ke Turki untuk berlibur, namun ketika petugas meminta untuk menunjukkan dokumen perjalanan, bukti pemesanan tiketnya berbahasa Rusia.” ujar Kepala Kantor Imigrasi Ngurah Rai, Muhamad Novyandri. Dia menambahkan, masuknya S dalam sistem SoI merupakan bukti bahwa fungsi pengawasan Imigrasi berjalan secara efektif dan berkelanjutan.Petugas juga menemukan adanya percakapan dan group chat pada aplikasi WhatsApp yang berisi nomor kontak Rusia. Saat dilakukan konfirmasi terhadap percakapan elektronik tersebut, yang bersangkutan mencoba menyangkal dan sempat berusaha menghapus riwayat percakapan.“Berdasarkan hasil pemeriksaan yang semakin menguatkan dugaan bahwa S akan bergabung dengan militer Rusia, petugas memutuskan untuk membatalkan keberangkatannya. Selanjutnya, yang bersangkutan kami serahkan kepada pihak Kepolisian Resor (Polres) Bandara Ngurah Rai untuk proses lebih lanjut,” lanjut Novyandri.Mendukung pernyataan tersebut, Kepala Kantor Wilayah Direktorat Jenderal Imigrasi Bali, Ramdhani, menegaskan bahwa pembatalan keberangkatan merupakan bagian dari fungsi Imigrasi untuk melindungi WNI dari potensi risiko keterlibatan dalam aktivitas militer asing, khususnya di wilayah konflik."Kami tidak ingin masyarakat kehilangan kesempatan untuk bepergian ke luar negeri. Namun, ketika ditemukan bukti yang mengarah pada aktivitas yang dapat membahayakan keselamatan, petugas harus bertindak sesuai kewenangannya. Ini adalah bentuk perlindungan negara terhadap warganya," tegas Ramdani.Selain berisiko terhadap keselamatan, keterlibatan WNI dalam dinas militer asing juga dapat menimbulkan konsekuensi hukum. Berdasarkan Undang-Undang Nomor 12 Tahun 2006 tentang Kewarganegaraan Republik Indonesia, WNI dapat kehilangan kewarganegaraannya apabila masuk dalam dinas tentara asing tanpa izin terlebih dahulu dari Presiden, sesuai ketentuan yang berlaku.Imigrasi Indonesia mengimbau WNI agar tidak mudah tergiur tawaran pekerjaan berisiko tinggi di luar negeri, khususnya yang berkaitan dengan aktivitas militer di wilayah konflik.“Langkah ini sejalan dengan semangat "Imigrasi untuk Rakyat" yang diusung Direktur Jenderal Imigrasi Hendarsam Marantoko, yakni menghadirkan pelayanan yang mudah sekaligus pengawasan yang melindungi masyarakat,” tutup Ramdhani.30 November 2026Humas Kantor Imigrasi Ngurah Rai&nbsp;                                    </div>
+                                    <a href="/siaran_pers/imigrasi-ngurah-rai-kembali-gagalkan-keberangkatan-wni-terindikasi-gabung-militer-rusia" class="btn" style="background-color: var(--color-biru-tua); color: white; font-size: 14px !important;">Baca Selengkapnya <i class="bi bi-arrow-right"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                                            <div class="keen-slider__slide">
+                            <div class="card ms-3 mt-3 keen-item" onmouseover="keenMouseIn(this)" onmouseleave="keenMouseOut(this)" style="width: 90%;">
+                                <div class="position-relative">
+                                <img class="h-100 object-fit-cover w-100 mb-3 lazy-img" alt="Urus Paspor Semakin Mudah, Lewat Autogate Kini Tak Perlu Pindai Paspor " data-src="/upload/2024/Berita%20Siaran%20Pers/November/Turis%20asing%20saat%20menggunakan%20autogate%20di%20Bandara%20Internasional%20I%20Gusti%20Ngurah%20Rai%2C%20Bali%20%28Foto_%20Dok.%20Komunikasi%20Publik%20Ditjen.JPG?width=400" style="height: 200px !important;">                                <div
+                                    class="badge bg-biru-muda rounded-0 small position-absolute top-0 start-0 m-2 text-uppercase">
+                                    Siaran Pers                                </div>
+                                </div>
+                                <div class="card-body m-0 mt-0">
+                                    <p class="text-muted mb-1" style="font-size: 12px;">
+                                        27 Nov 2026                                    </p>    
+                                                                        <h5 class="card-title p-0 mb-3 line-clamp-2" style="font-size: 14px !important;">Urus Paspor Semakin Mudah, Lewat Autogate Kini Tak Perlu Pindai Paspor </h5>
+                                    <div class="p-0 m-0 mb-3 line-clamp-6" style="font-size: 12px !important;line-height: 1.25rem; color: rgb(107 114 128 / var(--tw-text-opacity, 1)); text-align: justify;">
+                                        JAKARTA – Imigrasi Indonesia menyiapkan dua pembaruan sistem untuk menyederhanakan pengajuan paspor dan pemeriksaan perlintasan di bandara melalui layanan PASPORINGKAS dan Smile &amp; Open Autogate. Pembaruan ini memungkinkan pemohon paspor tidak lagi mengisi formulir identitas secara manual, serta membuat pelintas internasional melewati autogate tanpa perlu memindai paspor fisik.Setiap harinya, jajaran imigrasi mencatat rata-rata 17,000 permohonan paspor dan 146,331 perlintasan warga negara Indonesia (WNI) maupun warga negara asing (WNA) di seluruh Tempat Pemeriksaan Imigrasi (TPI). Tingginya volume layanan tersebut mendorong perlunya inovasi dalam hal teknologi dan pemangkasan tahapan administrasi berbasis integrasi data antarinstansi.Pada tahap permohonan paspor melalui aplikasi M-Paspor, fitur PASPORINGKAS menghubungkan sistem keimigrasian dengan basis data Direktorat Jenderal Kependudukan dan Pencatatan Sipil (Dukcapil). Pemohon cukup memasukkan Nomor Induk Kependudukan (NIK), lalu data dasar seperti nama lengkap, tempat dan tanggal lahir, serta alamat akan terisi otomatis. Pemohon hanya perlu memverifikasi kesesuaian data tersebut sebelum melanjutkan proses pengajuan.“Kalau data masyarakat sudah tersedia di sistem pemerintah, mengapa harus meminta masyarakat mengetik ulang? Kami ingin memangkas proses yang tidak perlu, menghemat waktu masyarakat, sekaligus meningkatkan akurasi data pelayanan,” jelas Direktur Jenderal Imigrasi, Hendarsam Marantoko.Sementara itu, pada tahap pemeriksaan keimigrasian di pintu masuk dan keluar negara, Smile &amp; Open Autogate memanfaatkan teknologi pengenalan wajah yang terintegrasi dengan platform All Indonesia. Penumpang yang memenuhi kriteria cukup menghadap ke kamera pemindai tanpa harus mengeluarkan maupun memindai buku paspor.Step, Smile and Open. Penerapan verifikasi biometrik wajah tiga langkah ini memangkas durasi pemeriksaan di autogate dari semula sekitar 15–30 detik menjadi rata-rata 10 detik per orang. Percepatan ini ditujukan untuk mengurai kepadatan antrean di terminal kedatangan dan keberangkatan internasional dengan tetap mempertahankan standar pengawasan perlintasan.Hendarsam menjelaskan bahwa efisiensi waktu menjadi fokus utama pengembangan sistem tersebut tanpa mengurangi aspek keamanan negara.“Kami ingin masyarakat lebih banyak menikmati perjalanan daripada menghabiskan waktu untuk mengantre atau menjalani proses administrasi yang sebenarnya bisa disederhanakan. Pelayanan harus semakin mudah, tetapi keamanan negara tetap menjadi prioritas,” ujar Hendarsam.Lebih lanjut ia menambahkan, integrasi data antara M-Paspor, Dukcapil, dan platform All Indonesia merupakan bagian dari upaya menyederhanakan alur birokrasi pelayanan publik sejalan dengan program Imigrasi untuk Rakyat.“Teknologi harus bekerja untuk memudahkan masyarakat, bukan menambah kerumitan. Kami ingin setiap inovasi dan perubahan yang dilakukan Imigrasi benar-benar dirasakan manfaatnya oleh rakyat Indonesia,” tuturnya.&nbsp;27 November 2026Komunikasi PublikDirektorat Jenderal Imigrasi&nbsp;                                    </div>
+                                    <a href="/siaran_pers/urus-paspor-semakin-mudah-lewat-autogate-kini-tak-perlu-pindai-paspor" class="btn" style="background-color: var(--color-biru-tua); color: white; font-size: 14px !important;">Baca Selengkapnya <i class="bi bi-arrow-right"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                                            <div class="keen-slider__slide">
+                            <div class="card ms-3 mt-3 keen-item" onmouseover="keenMouseIn(this)" onmouseleave="keenMouseOut(this)" style="width: 90%;">
+                                <div class="position-relative">
+                                <img class="h-100 object-fit-cover w-100 mb-3 lazy-img" alt="Lagi, 2 WNI Hendak Jadi Tentara Rusia, Giliran Imigrasi Ngurah Rai Gagalkan Keberangkatan  " data-src="/upload/2024/Berita%20Siaran%20Pers/November/WhatsApp%20Image%202026-11-23%20at%2015.20.02.jpeg?width=400" style="height: 200px !important;">                                <div
+                                    class="badge bg-biru-muda rounded-0 small position-absolute top-0 start-0 m-2 text-uppercase">
+                                    Siaran Pers                                </div>
+                                </div>
+                                <div class="card-body m-0 mt-0">
+                                    <p class="text-muted mb-1" style="font-size: 12px;">
+                                        23 Nov 2026                                    </p>    
+                                                                        <h5 class="card-title p-0 mb-3 line-clamp-2" style="font-size: 14px !important;">Lagi, 2 WNI Hendak Jadi Tentara Rusia, Giliran Imigrasi Ngurah Rai Gagalkan Keberangkatan  </h5>
+                                    <div class="p-0 m-0 mb-3 line-clamp-6" style="font-size: 12px !important;line-height: 1.25rem; color: rgb(107 114 128 / var(--tw-text-opacity, 1)); text-align: justify;">
+                                        BADUNG – Dua warga negara Indonesia (WNI) yang diduga akan bergabung dengan militer Rusia digagalkan keberangkatannya oleh petugas Imigrasi di Bandara Internasional I Gusti Ngurah Rai, Bali pada Sabtu (21/11/2026). Imigrasi Ngurah Rai menghentikan SDR (27) dan MZM (36) setelah menemukan bukti terkait rencana perekrutan menjadi tentara Rusia, mulai dari pengakuan langsung hingga percakapan melalui aplikasi WhatsApp. Mereka diamankan untuk menjalani pemeriksaan lebih lanjut.Kepala Kantor Imigrasi Ngurah Rai, Muhamad Novyandri, menjelaskan bahwa SDR hendak bertolak menuju Kuala Lumpur, Malaysia, menggunakan penerbangan Malaysia Airlines MH852. Saat menjalani pemeriksaan keimigrasian, petugas menemukan informasi mengenai rencana SDR untuk bergabung dengan militer Rusia."Dalam pemeriksaan, yang bersangkutan mengakui bahwa dirinya datang ke Bali karena mendapatkan tawaran untuk menjadi tentara Rusia. Pengakuan tersebut kemudian kami dalami bersama sejumlah informasi lain yang ditemukan petugas. Berdasarkan hasil pemeriksaan, kami memutuskan untuk menunda keberangkatannya," ujar Novyandri.Petugas juga memperoleh informasi awal mengenai riwayat aktivitas SDR sebagai agen judi online di Kamboja. Informasi tersebut menjadi bagian dari pendalaman petugas untuk mengetahui latar belakang dan tujuan perjalanan yang bersangkutan.Sementara itu, MZM tercatat berencana melakukan perjalanan menggunakan maskapai Aeroflot dengan nomor penerbangan SU297. Dalam proses pemeriksaan, petugas menemukan bukti berupa percakapan WhatsApp yang mengarah pada rencana MZM untuk bergabung dengan militer Rusia."Untuk WNI kedua, petugas menemukan percakapan elektronik yang mengarah pada rencana bergabung dengan militer Rusia. Setelah dilakukan pendalaman, keberangkatan yang bersangkutan juga kami batalkan," lanjut Novyandri.Mendukung pernyataan tersebut, Kepala Kantor Wilayah Direktorat Jenderal Imigrasi Bali, Ramdhani, menegaskan bahwa pembatalan keberangkatan merupakan bagian dari fungsi Imigrasi untuk melindungi WNI dari potensi risiko keterlibatan dalam aktivitas militer asing, khususnya di wilayah konflik."Jangan sampai masyarakat kita tergiur tawaran penghasilan besar, tetapi justru mempertaruhkan nyawa di medan perang negara lain. Pemeriksaan keimigrasian bukan hanya soal kelengkapan paspor, tetapi juga menjadi bagian dari upaya melindungi keselamatan warga negara Indonesia," tegas Ramdhani.Menurutnya, pengawasan terhadap perjalanan internasional harus dilakukan secara cermat, terutama apabila petugas menemukan informasi yang mengarah pada aktivitas berisiko."Kami tidak ingin masyarakat kehilangan kesempatan untuk bepergian ke luar negeri. Namun, ketika ditemukan bukti yang mengarah pada aktivitas yang dapat membahayakan keselamatan, petugas harus bertindak sesuai kewenangannya. Ini adalah bentuk perlindungan negara terhadap warganya," tambahnya.Selain berisiko terhadap keselamatan, keterlibatan WNI dalam dinas militer asing juga dapat menimbulkan konsekuensi hukum. Berdasarkan Undang-Undang Nomor 12 Tahun 2006 tentang Kewarganegaraan Republik Indonesia, WNI dapat kehilangan kewarganegaraannya apabila masuk dalam dinas tentara asing tanpa izin terlebih dahulu dari Presiden, sesuai ketentuan yang berlaku.Imigrasi Indonesia mengimbau WNI agar tidak mudah tergiur tawaran pekerjaan berisiko tinggi di luar negeri, khususnya yang berkaitan dengan aktivitas militer di wilayah konflik.“Langkah ini sejalan dengan semangat "Imigrasi untuk Rakyat" yang diusung Direktur Jenderal Imigrasi Hendarsam Marantoko, yakni menghadirkan pelayanan yang mudah sekaligus pengawasan yang melindungi masyarakat,” tutup Ramdhani.23 November 2026Komunikasi PublikDirektorat Jenderal Imigrasi&nbsp;                                    </div>
+                                    <a href="/siaran_pers/lagi-2-wni-hendak-jadi-tentara-rusia-giliran-imigrasi-ngurah-rai-gagalkan-keberangkatan" class="btn" style="background-color: var(--color-biru-tua); color: white; font-size: 14px !important;">Baca Selengkapnya <i class="bi bi-arrow-right"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                                            <div class="keen-slider__slide">
+                            <div class="card ms-3 mt-3 keen-item" onmouseover="keenMouseIn(this)" onmouseleave="keenMouseOut(this)" style="width: 90%;">
+                                <div class="position-relative">
                                 <img class="h-100 object-fit-cover w-100 mb-3 lazy-img" alt="Imigrasi Resmikan Program Pasporia di Sarinah 22 November, Urus Paspor Kini Bisa di Akhir Pekan " data-src="/upload/2024/Berita%20Siaran%20Pers/November/WhatsApp%20Image%202026-11-22%20at%2011.02.40.jpeg?width=400" style="height: 200px !important;">                                <div
                                     class="badge bg-biru-muda rounded-0 small position-absolute top-0 start-0 m-2 text-uppercase">
                                     Siaran Pers                                </div>
@@ -1826,74 +1894,6 @@ Disclaimer : Harap dicatat bahwa Imtelligence adalah model bahasa kecerdasan bua
                                 </div>
                             </div>
                         </div>
-                                            <div class="keen-slider__slide">
-                            <div class="card ms-3 mt-3 keen-item" onmouseover="keenMouseIn(this)" onmouseleave="keenMouseOut(this)" style="width: 90%;">
-                                <div class="position-relative">
-                                <img class="h-100 object-fit-cover w-100 mb-3 lazy-img" alt="Lewat EAZY Pas Lintas Batas, Imigrasi Datangi Warga hingga Pelosok Perbatasan Negeri" data-src="/upload/2026/Foto%20Berita%20Artikel%20Siaran%20Pers/IMG_7565.jpeg?width=400" style="height: 200px !important;">                                <div
-                                    class="badge bg-biru-muda rounded-0 small position-absolute top-0 start-0 m-2 text-uppercase">
-                                    Berita                                </div>
-                                </div>
-                                <div class="card-body m-0 mt-0">
-                                    <p class="text-muted mb-1" style="font-size: 12px;">
-                                        13 Nov 2026                                    </p>    
-                                                                        <h5 class="card-title p-0 mb-3 line-clamp-2" style="font-size: 14px !important;">Lewat EAZY Pas Lintas Batas, Imigrasi Datangi Warga hingga Pelosok Perbatasan Negeri</h5>
-                                    <div class="p-0 m-0 mb-3 line-clamp-6" style="font-size: 12px !important;line-height: 1.25rem; color: rgb(107 114 128 / var(--tw-text-opacity, 1)); text-align: justify;">
-                                        JAKARTA, 13 November 2026 – Jarak yang jauh, kondisi geografis yang sulit, hingga keterbatasan biaya tak seharusnya menjadi penghalang bagi masyarakat perbatasan untuk memperoleh dokumen perjalanan resmi. Direktorat Jenderal Imigrasi memperkuat layanan EAZY Pas Lintas Batas, inovasi pelayanan jemput bola yang memungkinkan petugas imigrasi mendatangi langsung masyarakat untuk memberikan pelayanan Pas Lintas Batas (PLB) secara gratis.Penguatan layanan ini tertuang dalam Pedoman Pelaksanaan Pelayanan Pas Lintas Batas bagi Warga Negara Indonesia di Wilayah Perbatasan Nomor IMI-212.GR.02.01 Tahun 2026, yang ditetapkan Direktur Jenderal Imigrasi Hendarsam Marantoko pada 4 November 2026.Indonesia memiliki perbatasan darat dengan tiga negara, yakni Malaysia, Papua Nugini, dan Timor-Leste, serta perbatasan laut dengan sepuluh negara tetangga. Luasnya wilayah perbatasan menghadirkan tantangan pelayanan, terutama bagi masyarakat yang memenuhi persyaratan tetapi belum memiliki Pas Lintas Batas. Keterbatasan ekonomi, biaya transportasi, kondisi alam, jarak tempuh, hingga minimnya akses informasi dan pemahaman administrasi menjadi sejumlah hambatan yang dihadapi masyarakat.Padahal, Pas Lintas Batas merupakan Surat Perjalanan Laksana Paspor bagi WNI yang berdomisili di wilayah perbatasan untuk melakukan perjalanan antarnegara sesuai perjanjian lintas batas yang berlaku. Dokumen ini penting untuk mendukung mobilitas masyarakat secara legal, aman, dan tertib, sekaligus mengurangi risiko perlintasan melalui jalur tidak resmi.Lebih dari sekadar kemudahan administrasi, EAZY Pas Lintas Batas juga menjadi bentuk perlindungan bagi WNI di wilayah perbatasan. Kepemilikan dokumen perjalanan yang sah memberikan kepastian hukum dan rasa aman bagi masyarakat saat melintasi batas negara, sehingga tidak perlu khawatir menghadapi pemeriksaan keimigrasian akibat ketiadaan dokumen perjalanan yang dipersyaratkan, sepanjang perlintasan dilakukan sesuai ketentuan yang berlaku.Direktur Visa dan Dokumen Perjalanan, Johannes Fanny C.A., menjelaskan bahwa EAZY Pas Lintas Batas menjadi solusi konkret untuk mendekatkan pelayanan sekaligus memberikan perlindungan kepada masyarakat perbatasan."Selama ini, sebagian masyarakat harus menempuh perjalanan jauh dan mengeluarkan biaya transportasi yang tidak sedikit untuk mengurus Pas Lintas Batas. Melalui EAZY Pas Lintas Batas, kami membalik pendekatan tersebut. Bukan lagi masyarakat yang harus datang jauh-jauh ke kantor imigrasi, melainkan petugas imigrasi yang mendatangi masyarakat," ujar Johannes.Pelayanan Pas Lintas Batas tidak dipungut biaya atau gratis (Rp0), dengan masa berlaku dokumen paling lama tiga tahun. Penerbitannya diselesaikan maksimal empat hari kerja sejak permohonan diterima secara lengkap dan benar.Berdasarkan pedoman, layanan EAZY Pas Lintas Batas dapat diajukan oleh kepala desa atau sebutan lain di wilayah perbatasan kepada kepala kantor imigrasi setempat dengan minimal 10 pemohon. Jadwal pelayanan ditentukan kantor imigrasi, baik pada hari kerja pukul 08.00–16.00 waktu setempat maupun di luar jam atau hari kerja. Kepala kantor imigrasi dapat menolak permohonan layanan berdasarkan alasan atau pertimbangan yang dapat dipertanggungjawabkan.Petugas imigrasi kemudian mendatangi lokasi pemohon untuk melaksanakan pemeriksaan persyaratan, pengambilan atau pemindaian foto, dan wawancara. Penginputan data serta pencetakan dokumen tetap dilakukan di kantor imigrasi. Setelah selesai, dokumen dapat diantarkan ke kantor desa atau diambil oleh perwakilan desa yang ditunjuk dengan surat kuasa atau surat perintah kepala desa.Koordinator Fungsi Analisis dan Strategi Kebijakan, Nanang Mustofa, menegaskan bahwa penguatan layanan ini merupakan langkah menghadirkan pelayanan publik yang lebih inklusif, berkeadilan, dan berorientasi pada perlindungan masyarakat."EAZY Pas Lintas Batas bukan sekadar mempermudah pengurusan dokumen, tetapi juga memastikan masyarakat perbatasan memiliki dokumen perjalanan yang sah agar dapat melintas dengan lebih aman dan tertib. Inilah esensi pelayanan yang berpihak kepada masyarakat, sekaligus memberikan perlindungan hukum bagi WNI di wilayah perbatasan," jelas Nanang.Johannes menambahkan bahwa penguatan EAZY Pas Lintas Batas merupakan bagian dari komitmen Direktur Jenderal Imigrasi Hendarsam Marantoko dalam mewujudkan semangat Imigrasi untuk Rakyat, melalui pelayanan yang efektif, mudah dijangkau, dan memberikan rasa aman kepada masyarakat."Semangat layanan ini kami wujudkan melalui prinsip EAZY: Efektif, Aman, Zero Cost, dan Yakin Terlindungi. Kami ingin memastikan bahwa jarak bukan lagi penghalang bagi masyarakat untuk memperoleh pelayanan dan perlindungan keimigrasian. Inilah bentuk nyata komitmen Bapak Dirjen Imigrasi Hendarsam Marantoko dalam menghadirkan Imigrasi untuk Rakyat, hingga ke pelosok perbatasan negeri," pungkas Johannes.                                    </div>
-                                    <a href="/berita/lewat-eazy-pas-lintas-batas-imigrasi-datangi-warga-hingga-pelosok-perbatasan-negeri" class="btn" style="background-color: var(--color-biru-tua); color: white; font-size: 14px !important;">Baca Selengkapnya <i class="bi bi-arrow-right"></i></a>
-                                </div>
-                            </div>
-                        </div>
-                                            <div class="keen-slider__slide">
-                            <div class="card ms-3 mt-3 keen-item" onmouseover="keenMouseIn(this)" onmouseleave="keenMouseOut(this)" style="width: 90%;">
-                                <div class="position-relative">
-                                <img class="h-100 object-fit-cover w-100 mb-3 lazy-img" alt="Nekat Jadi PSK, Enam Perempuan Asal Vietnam Diamankan Imigrasi" data-src="/upload/2026/11/1.png?width=400" style="height: 200px !important;">                                <div
-                                    class="badge bg-biru-muda rounded-0 small position-absolute top-0 start-0 m-2 text-uppercase">
-                                    Siaran Pers                                </div>
-                                </div>
-                                <div class="card-body m-0 mt-0">
-                                    <p class="text-muted mb-1" style="font-size: 12px;">
-                                        12 Nov 2026                                    </p>    
-                                                                        <h5 class="card-title p-0 mb-3 line-clamp-2" style="font-size: 14px !important;">Nekat Jadi PSK, Enam Perempuan Asal Vietnam Diamankan Imigrasi</h5>
-                                    <div class="p-0 m-0 mb-3 line-clamp-6" style="font-size: 12px !important;line-height: 1.25rem; color: rgb(107 114 128 / var(--tw-text-opacity, 1)); text-align: justify;">
-                                        SEMARANG – Kantor Wilayah Direktorat Jenderal Imigrasi Jawa Tengah mengamankan tujuh warga negara (WN) Vietnam yang diduga bekerja sebagai pekerja seks komersial (PSK) di Kota Semarang pada Jumat (6/11/2026). Ketujuh warga negara asing (WNA) tersebut terjaring dalam operasi mandiri yang digelar serentak di dua lokasi sejak pukul 15.00 WIB.Kepala Kantor Wilayah Direktorat Jenderal Imigrasi Jawa Tengah, Haryono Agus Setiawan mengatakan, operasi ini merupakan tindak lanjut dari laporan masyarakat terkait dugaan penyalahgunaan izin tinggal oleh sejumlah WNA di wilayah Semarang."Kami menerima informasi dari masyarakat mengenai dugaan keterlibatan WNA dalam aktivitas penyalahgunaan izin tinggal, sehingga tim langsung bergerak melakukan operasi serentak di dua titik yang telah dipetakan, menyasar salah satu hotel dan sebuah rumah di Kota Semarang, " ujar Haryono saat dikonfirmasi, Kamis (12/11/2026).Dari tujuh WN Vietnam yang diamankan, enam orang adalah perempuan dan satu orang laki-laki. Sebanyak lima orang ditemukan di salah satu hotel di Kota Semarang, sementara dua orang lainnya diamankan di sebuah rumah di kawasan perumahan wilayah Kecamatan Semarang Utara.Selain mengamankan ketujuh WNA tersebut, petugas turut menyita sejumlah barang bukti di lokasi penggerebekan. Barang bukti tersebut meliputi uang tunai, alat kontrasepsi, telepon genggam, serta kunci kamar hotel.Berdasarkan pemeriksaan awal, petugas mendapati adanya perbedaan jenis izin tinggal yang digunakan para WNA tersebut. Enam WN Vietnam masuk ke Indonesia menggunakan fasilitas Bebas Visa Kunjungan (BVK), sedangkan satu orang yang diamankan di kawasan perumahan memegang Izin Tinggal Kunjungan (ITK) Bisnis (Indeks C2).Ketujuh WNA tersebut diduga melanggar aturan keimigrasian karena menyalahgunakan izin tinggal kunjungan untuk bekerja sebagai PSK. Saat ini, para WNA asal Vietnam tersebut masih menjalani pemeriksaan lanjutan oleh penyidik keimigrasian. Haryono menegaskan bahwa pihaknya akan menjatuhkan sanksi sesuai dengan ketentuan yang berlaku."Deportasi dan penangkalan agar tidak bisa masuk lagi ke Indonesia, " imbuh Haryono.Pihak imigrasi memastikan pengawasan terhadap keberadaan dan aktivitas orang asing di Jawa Tengah akan terus digiatkan dengan mengoptimalkan peran serta warga sekitar.&nbsp;"Partisipasi masyarakat menjadi unsur penting dalam mendukung deteksi dini terhadap potensi pelanggaran keimigrasian, karena pengawasan orang asing bukan hanya tugas petugas imigrasi saja, melainkan tanggung jawab kita bersama, tentunya sejalan dengan semangat Imigrasi untuk Rakyat sesuai amanat Dirjen Imigrasi, " tutup Haryono.12 November 2026Komunikasi PublikDirektorat Jenderal Imigrasi                                    </div>
-                                    <a href="/siaran_pers/nekat-jadi-psk-enam-perempuan-asal-vietnam-diamankan-imigrasi-2" class="btn" style="background-color: var(--color-biru-tua); color: white; font-size: 14px !important;">Baca Selengkapnya <i class="bi bi-arrow-right"></i></a>
-                                </div>
-                            </div>
-                        </div>
-                                            <div class="keen-slider__slide">
-                            <div class="card ms-3 mt-3 keen-item" onmouseover="keenMouseIn(this)" onmouseleave="keenMouseOut(this)" style="width: 90%;">
-                                <div class="position-relative">
-                                <img class="h-100 object-fit-cover w-100 mb-3 lazy-img" alt="Tingkatkan Deteksi Dini, Imigrasi Jalin Kolaborasi dengan DJP dan Bea Cukai" data-src="/upload/2026/Foto%20Berita%20Artikel%20Siaran%20Pers/Tingkatkan%20Deteksi%20Dini%2C%20Imigrasi%20Jalin%20Kolaborasi%20dengan%20DJP%20dan%20Bea%20Cukai.jpeg?width=400" style="height: 200px !important;">                                <div
-                                    class="badge bg-biru-muda rounded-0 small position-absolute top-0 start-0 m-2 text-uppercase">
-                                    Berita                                </div>
-                                </div>
-                                <div class="card-body m-0 mt-0">
-                                    <p class="text-muted mb-1" style="font-size: 12px;">
-                                        9 Nov 2026                                    </p>    
-                                                                        <h5 class="card-title p-0 mb-3 line-clamp-2" style="font-size: 14px !important;">Tingkatkan Deteksi Dini, Imigrasi Jalin Kolaborasi dengan DJP dan Bea Cukai</h5>
-                                    <div class="p-0 m-0 mb-3 line-clamp-6" style="font-size: 12px !important;line-height: 1.25rem; color: rgb(107 114 128 / var(--tw-text-opacity, 1)); text-align: justify;">
-                                        Pengawasan keimigrasian tidak dapat berjalan sendiri. Di tengah meningkatnya mobilitas orang dan aktivitas lintas negara, Imigrasi perlu memperkuat koordinasi dengan instansi pemerintah lain untuk mendeteksi potensi pelanggaran dan menjaga kepentingan nasional.Untuk mendukung upaya tersebut, Direktorat Jenderal Imigrasi melalui Direktorat Intelijen Keimigrasian menggelar studi tiru dan diskusi bersama Direktorat Jenderal Pajak serta Direktorat Jenderal Bea dan Cukai, Kementerian Keuangan, di Jakarta, Rabu (30/9/2026). Kegiatan ini menjadi sarana untuk bertukar pengetahuan dan pengalaman mengenai pengelolaan informasi, pemanfaatan teknologi, serta koordinasi dalam pelaksanaan tugas pemerintahan.“Ketiga instansi memiliki tugas dan kewenangan yang berbeda, akan tetapi memiliki peran dalam melindungi kepentingan negara. Imigrasi mengawasi lalu lintas orang yang masuk dan keluar wilayah Indonesia serta keberadaan orang asing. Direktorat Jenderal Pajak menjalankan fungsi perpajakan, sedangkan Direktorat Jenderal Bea dan Cukai mengawasi kegiatan kepabeanan dan cukai. Dalam pelaksanaannya, persoalan yang ditangani masing-masing instansi dapat saling berkaitan. Karena itu, koordinasi dan pertukaran informasi menjadi penting agar penanganan suatu persoalan dapat dilakukan secara lebih tepat,” ujar Kepala Subdirektorat Penyelidikan dan Operasi Intelijen Keimigrasian, Anton Helistiawan.&nbsp; Dia menjelaskan, dalam tugas keimigrasian, intelijen berperan mendukung deteksi dini terhadap potensi pelanggaran dan ancaman. Informasi yang diperoleh perlu dikelola dan dianalisis dengan baik agar dapat menjadi bahan pertimbangan dalam menentukan langkah pengawasan dan pengambilan keputusan. Perkembangan teknologi juga menuntut peningkatan kemampuan aparatur dalam mengelola informasi. Data yang semakin beragam perlu didukung sistem pengelolaan yang baik serta kemampuan analisis yang memadai. Melalui pertukaran pengalaman dengan instansi lain, Imigrasi dapat mempelajari praktik yang relevan untuk meningkatkan kualitas kerja dan kompetensi petugas. “Meski demikian, koordinasi dan pertukaran informasi tetap harus dilakukan sesuai tugas, kewenangan, dan ketentuan hukum yang berlaku pada masing-masing instansi. Prinsip ini penting untuk memastikan informasi digunakan secara tepat dan bertanggung jawab”, imbuhnya. Melalui kolaborasi dengan Direktorat Jenderal Pajak dan Direktorat Jenderal Bea dan Cukai, Imigrasi terus berupaya meningkatkan kualitas Intelijen. Penguatan ini diharapkan dapat mendukung deteksi dini, meningkatkan efektivitas pengawasan, dan menghasilkan informasi yang akurat sebagai dasar pengambilan keputusan.&nbsp; “Dengan demikian, pelaksanaan fungsi keimigrasian dapat semakin profesional dan optimal dalam menjaga keamanan serta kepentingan nasional,” tutup Anton.                                     </div>
-                                    <a href="/berita/tingkatkan-deteksi-dini-imigrasi-jalin-kolaborasi-dengan-djp-dan-bea-cukai" class="btn" style="background-color: var(--color-biru-tua); color: white; font-size: 14px !important;">Baca Selengkapnya <i class="bi bi-arrow-right"></i></a>
-                                </div>
-                            </div>
-                        </div>
-                                            <div class="keen-slider__slide">
-                            <div class="card ms-3 mt-3 keen-item" onmouseover="keenMouseIn(this)" onmouseleave="keenMouseOut(this)" style="width: 90%;">
-                                <div class="position-relative">
-                                <img class="h-100 object-fit-cover w-100 mb-3 lazy-img" alt="194 Atlet Padel Junior Asia Berkompetisi di Jakarta, Imigrasi Siapkan Kemudahan Pengajuan Visa" data-src="/upload/2026/11/WhatsApp%20Image%202026-11-13%20at%2015.26.27.jpeg?width=400" style="height: 200px !important;">                                <div
-                                    class="badge bg-biru-muda rounded-0 small position-absolute top-0 start-0 m-2 text-uppercase">
-                                    Siaran Pers                                </div>
-                                </div>
-                                <div class="card-body m-0 mt-0">
-                                    <p class="text-muted mb-1" style="font-size: 12px;">
-                                        6 Nov 2026                                    </p>    
-                                                                        <h5 class="card-title p-0 mb-3 line-clamp-2" style="font-size: 14px !important;">194 Atlet Padel Junior Asia Berkompetisi di Jakarta, Imigrasi Siapkan Kemudahan Pengajuan Visa</h5>
-                                    <div class="p-0 m-0 mb-3 line-clamp-6" style="font-size: 12px !important;line-height: 1.25rem; color: rgb(107 114 128 / var(--tw-text-opacity, 1)); text-align: justify;">
-                                        JAKARTA –&nbsp;Imigrasi Indonesia menerbitkan sebanyak 193 visa olahraga (sports visa) bagi kontingen mancanegara yang akan berlaga dalam ajang turnamen padel internasional tingkat benua, FIP Junior Asia Padel Cup 2026.Visa untuk kegiatan olahraga yang berindeks C8A ini diberikan kepada 169 atlet muda dan indeks C8B diberikan kepaa 24 orang&nbsp;official&nbsp;dari 17 negara peserta, di antaranya Hong Kong, Qatar, Malaysia, Uni Emirat Arab, Jepang, Australia, Iran, Taiwan, Lebanon, Arab Saudi, Kazakhstan, Thailand, Filipina, Kuwait, dan Oman.Direktur Jenderal Imigrasi, Hendarsam Marantoko, menyampaikan bahwa kemudahan penerbitan visa ini merupakan bentuk dukungan imigrasi dalam mendorong Indonesia sebagai pusat kegiatan olahraga dan seni tingkat dunia."Kami berupaya sedapat mungkin dalam mendukung Indonesia agar&nbsp;semakin diperhitungkan dalam penyelenggaraan event internasional,”&nbsp;ujar Hendarsam.FIP Junior Asia Padel Cup 2026 hadir di Indonesia untuk edisi kedua dari ajang bergengsi tingkat benua ini. Kejuaraan tersebut mempertemukan bakat-bakat muda terbaik di Asia yang terbagi ke dalam tiga kelompok umur, yakni kategori U14, U16, dan U18.Berlangsung pada 7–14 November 2026, Jakarta menjadi pusat perhatian perkembangan olahraga padel Asia. Menyusul kesuksesan edisi perdana di Bahrain, kompetisi tahun ini mencatatkan sejarah baru dengan diperkenalkannya turnamen kategori putri berdampingan dengan kategori putra.FIP Junior Asia Padel Cup mewakili pertumbuhan jalur generasi penerus (NextGen) di Asia. Turnamen ini menjadi wadah strategis bagi atlet muda untuk bertanding, membangun jejaring antarnegara, serta memupuk nilai-nilai sportivitas yang mendefinisikan olahraga padel.“Fasilitas visa indeks C8 untuk olahraga ini kami harapkan dapat memastikan seluruh kontingen atlet dan&nbsp;official&nbsp;dapat menjalani proses administrasi dengan cepat dan lancar selama bertanding di Indonesia,” tutup Hendarsam.6 November 2026Komunikasi PublikDirektorat Jenderal Imigrasi                                    </div>
-                                    <a href="/siaran_pers/194-atlet-padel-junior-asia-berkompetisi-di-jakarta-imigrasi-siapkan-kemudahan-pengajuan-visa" class="btn" style="background-color: var(--color-biru-tua); color: white; font-size: 14px !important;">Baca Selengkapnya <i class="bi bi-arrow-right"></i></a>
-                                </div>
-                            </div>
-                        </div>
                                     </div>
             </div>
                     </div>
@@ -1954,7 +1954,7 @@ Disclaimer : Harap dicatat bahwa Imtelligence adalah model bahasa kecerdasan bua
     <div class="container-fluid px-0" data-aos="fade-up">
         <div class="row gy-4 align-items-center">
             <div class="col-lg-6 text-lg-end text-center">
-                <img class="img-fluid app_img" src="/assets/c5556f58//img/phone_mockup.png" alt="">            </div>
+                <img class="img-fluid app_img" src="/assets/8f7119c1//img/phone_mockup.png" alt="">            </div>
             <div class="col-lg-6">
                 <div class="section-title mb-3">
                     <h1 class="fw-semibold text-start">
@@ -1967,8 +1967,8 @@ Disclaimer : Harap dicatat bahwa Imtelligence adalah model bahasa kecerdasan bua
                         <h4 class="mb-lg-5 mb-4 text-center text-lg-start unduh_desc">
                             Ajukan permohonan paspor baru atau penggantian secara daring. Mudah dan nyaman.                        </h4>
                         <div class="d-flex gap-3 justify-content-lg-start justify-content-center">
-                                                        <a class="" href="https://play.google.com/store/apps/details?id=id.go.imigrasi.paspor_online" target="_blank"><img class="app_download img-fluid" src="/assets/c5556f58//img/pstore.png" alt=""></a>
-                                                        <a class="" href="https://apps.apple.com/id/app/m-paspor/id1576336459" target="_blank"><img class="app_download img-fluid" src="/assets/c5556f58//img/appstore.png" alt=""></a>                        </div>
+                                                        <a class="" href="https://play.google.com/store/apps/details?id=id.go.imigrasi.paspor_online" target="_blank"><img class="app_download img-fluid" src="/assets/8f7119c1//img/pstore.png" alt=""></a>
+                                                        <a class="" href="https://apps.apple.com/id/app/m-paspor/id1576336459" target="_blank"><img class="app_download img-fluid" src="/assets/8f7119c1//img/appstore.png" alt=""></a>                        </div>
                     </div>
                 </div>
             </div>
@@ -2080,7 +2080,7 @@ Disclaimer : Harap dicatat bahwa Imtelligence adalah model bahasa kecerdasan bua
 	<div class="container mb-md-5 mb-2 footer-top">
 		<div class="row justify-content-between g-4">
 			<div class="col-lg-5 col-md-12 mb-3 mb-md-0 footer-about">
-				<a class="mb-3 footer_logo" href="//" data-pjax="0"><img class="img-fluid mb-3" src="/assets/c5556f58/img/logo_footer_2025.webp" alt="Direktorat Jenderal Imigrasi"></a>				<p class="text-white">
+				<a class="mb-3 footer_logo" href="//" data-pjax="0"><img class="img-fluid mb-3" src="/assets/8f7119c1/img/logo_footer_2025.webp" alt="Direktorat Jenderal Imigrasi"></a>				<p class="text-white">
 					Jl. H.R. Rasuna Said, Kav. X6, No. 8,
 Kuningan, Jakarta Selatan,
 DKI Jakarta, Indonesia				</p>
@@ -2187,7 +2187,7 @@ DKI Jakarta, Indonesia				</p>
 	<script id="sessionFlashes" type="application/json">
 		{}	</script>
 
-	<script src="/assets/74b906bf/fe/slider/keen-slider.js?v=1796361621"></script>
+	<script src="/assets/3e9d7026/fe/slider/keen-slider.js?v=1796781265"></script>
 <script src="/assets/58a3f682/jquery.js?v=1757531562"></script>
 <script src="/assets/345aa491/jquery-ui.js?v=1757531580"></script>
 <script src="/assets/54f7976c/yii.js?v=1757532998"></script>
@@ -2200,13 +2200,13 @@ DKI Jakarta, Indonesia				</p>
 <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@4.0/dist/fancybox.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.27/dist/sweetalert2.all.min.js"></script>
-<script src="/assets/c5556f58/main.js?v=1796361621"></script>
-<script src="/assets/c5556f58/js/main.min.js?v=1796361621"></script>
-<script src="/assets/c5556f58/js/hyperlink-popup.js?v=1796361621"></script>
-<script src="/assets/c5556f58/js/marked.min.js?v=1796361621"></script>
-<script src="/assets/c5556f58/js/search-ai-ui2.js?v=1796361621"></script>
-<script src="/assets/c5556f58/js/sitebar-sticky.js?v=1796361621"></script>
-<script src="/assets/74b906bf/frontend.js?v=1796361621"></script>
+<script src="/assets/8f7119c1/main.js?v=1796781264"></script>
+<script src="/assets/8f7119c1/js/main.min.js?v=1796781264"></script>
+<script src="/assets/8f7119c1/js/hyperlink-popup.js?v=1796781264"></script>
+<script src="/assets/8f7119c1/js/marked.min.js?v=1796781264"></script>
+<script src="/assets/8f7119c1/js/search-ai-ui2.js?v=1796781264"></script>
+<script src="/assets/8f7119c1/js/sitebar-sticky.js?v=1796781264"></script>
+<script src="/assets/3e9d7026/frontend.js?v=1796781265"></script>
 <script>jQuery(function ($) {
     $("#keEvisa").click(function() {
         let posisiEvisa = $("#evisaForm").position();
