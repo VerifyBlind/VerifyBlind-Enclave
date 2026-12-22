@@ -458,7 +458,7 @@ public class EnclaveService
             ticketPayload.PersonId = personId;
             ticketPayload.CardId   = cardId;
 
-            diag.Ok("ID Generation", $"PersonId={Mask8(personId)}, CardId={Mask8(cardId)}");
+            diag.Ok("ID Generation", "PersonId ve CardId üretildi");
         }
         catch (Exception ex)
         {
@@ -683,7 +683,7 @@ public class EnclaveService
             ticketPayload.PersonId = personId;
             ticketPayload.CardId = cardId;
 
-            diag.Ok("Demo ID Generation", $"PersonId={personId[..8]}.., CardId={cardId[..8]}..");
+            diag.Ok("Demo ID Generation", "PersonId ve CardId üretildi");
         }
         catch (Exception ex)
         {
@@ -1038,14 +1038,14 @@ string? partnerId = null;
         {
             diag.Begin("UserId+PersonId");
             userId = _idHmac.ComputeHmac($"{signedTicket.Payload.TCKN}:{partnerId}");
-            diag.Ok($"[Enclave] user_id hesaplandı: {userId[..8]}...");
+            diag.Ok("[Enclave] user_id hesaplandı.");
 
             // person_id and card_id were computed at registration and embedded in the signed
             // ticket — read directly, no recomputation needed.
             personId = signedTicket.Payload.PersonId;
-            diag.Ok($"[Enclave] person_id ticket'tan okundu: {(personId.Length > 8 ? personId[..8] : personId)}...");
+            diag.Ok("[Enclave] person_id ticket'tan okundu.");
 
-            diag.Ok("UserId+PersonId", $"user={Mask8(userId)}, person={Mask8(personId)}");
+            diag.Ok("UserId+PersonId");
         }
         else
         {
@@ -1060,7 +1060,7 @@ string? partnerId = null;
         // card_id: read from signed ticket (computed at registration from SOD, globally unique).
         string loginCardId = signedTicket.Payload.CardId;
         if (!string.IsNullOrEmpty(loginCardId))
-            diag.Ok($"[Enclave] card_id ticket'tan okundu: {loginCardId[..8]}...");
+            diag.Ok("[Enclave] card_id ticket'tan okundu.");
         diag.Ok("---------------------------------------------------");
 
         // 6. Process Validations (e.g. Age Check, Nationality Check)
@@ -1852,7 +1852,8 @@ string? partnerId = null;
     }
     
     /// <summary>
-    /// Tanımlayıcı hash/anahtar değerlerini loga yazarken ilk 8 karaktere indirger.
+    /// Nonce ve anahtar hash'lerini loga yazarken ilk 8 karaktere indirger. Kimlik kodlarında
+    /// (user_id, person_id, card_id) KULLANMA: onlar log'a hiç yazılmaz.
     /// Teşhis için (eşleşiyor mu / uyuşmuyor mu) yeter; oturumlar arası ilişkilendirmeye yetmez.
     /// </summary>
     private static string Mask8(string? value) =>
