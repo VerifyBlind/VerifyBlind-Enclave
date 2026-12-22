@@ -398,7 +398,7 @@ public class EnclaveServiceTests
     [Fact]
     public void ParseMrzDate_DobOlderThan30_Returns19xxDate()
     {
-        // yy=85 > 30 → 1985
+        // 2085 gelecekte → 1985
         var result = MrzParser.ParseMrzDate("850615");
         Assert.Equal(new DateTime(1985, 6, 15), result);
     }
@@ -406,7 +406,7 @@ public class EnclaveServiceTests
     [Fact]
     public void ParseMrzDate_DobYoungerThan30_Returns20xxDate()
     {
-        // yy=05 ≤ 30 → 2005
+        // 2005 geçmişte → 2005
         var result = MrzParser.ParseMrzDate("050322");
         Assert.Equal(new DateTime(2005, 3, 22), result);
     }
@@ -1125,13 +1125,49 @@ public class EnclaveServiceTests
 
     // ── ParseMrzDate (additional boundaries) ──────────────────────────────────
 
-    [Fact]
-    public void ParseMrzDate_DobYearExactly30_Returns2030()  // yy=30 is NOT > 30 → 2000s
-        => Assert.Equal(new DateTime(2030, 5, 1), MrzParser.ParseMrzDate("300501"));
+    private static readonly DateTime MrzToday = new(2026, 12, 23, 15, 30, 0, DateTimeKind.Utc);
 
+    /// <summary>Doğum tarihi gelecekte olamaz: 2000'li okuma bugünden ilerideyse 1900'lü yüzyıl.</summary>
+    [Theory]
+    [InlineData("270101", 1927, 1, 1)]
+    [InlineData("280229", 1928, 2, 29)]
+    [InlineData("300501", 1930, 5, 1)]
+    [InlineData("310501", 1931, 5, 1)]
+    [InlineData("261222", 2026, 12, 22)]
+    [InlineData("261223", 2026, 12, 23)]  // bugün → gelecek değil
+    [InlineData("261224", 1926, 12, 24)]  // yarın → 1900'ler
+    [InlineData("000229", 2000, 2, 29)]
+    public void ParseMrzDate_Dob_NeverInFuture(string yymmdd, int year, int month, int day)
+        => Assert.Equal(new DateTime(year, month, day), MrzParser.ParseMrzDate(yymmdd, today: MrzToday));
+
+    /// <summary>Takvim ilerledikçe 31+ doğumlular da 2000'lere geçebilmeli (sabit 30 sınırı yok).</summary>
     [Fact]
-    public void ParseMrzDate_DobYearExactly31_Returns1931()  // yy=31 IS > 30 → 1900s
-        => Assert.Equal(new DateTime(1931, 5, 1), MrzParser.ParseMrzDate("310501"));
+    public void ParseMrzDate_Dob_CenturyFollowsCalendar()
+        => Assert.Equal(new DateTime(2031, 5, 1),
+            MrzParser.ParseMrzDate("310501", today: new DateTime(2045, 1, 1)));
+
+    [Theory]
+    [InlineData("270101", 2027)]
+    [InlineData("350101", 2035)]
+    [InlineData("200101", 2020)]
+    public void ParseMrzDate_Expiry_IgnoresTodayAndStays20xx(string yymmdd, int year)
+        => Assert.Equal(new DateTime(year, 1, 1), MrzParser.ParseMrzDate(yymmdd, isExpiry: true, today: MrzToday));
+
+    /// <summary>Yaş kapısı (AgePolicy) ile karta yazılan doğum tarihi aynı yüzyılı seçmeli.</summary>
+    [Fact]
+    public void ParseMrzDate_Dob_AgreesWithAgePolicy()
+    {
+        for (var yy = 0; yy < 100; yy++)
+        {
+            var mrz = $"{yy:D2}0615";
+            var dob = MrzParser.ParseMrzDate(mrz, today: MrzToday);
+            var expected = dob.AddYears(AgePolicy.MinimumAge) <= MrzToday.Date
+                ? AgePolicy.Verdict.Accepted
+                : AgePolicy.Verdict.BelowMinimumAge;
+            Assert.True(dob <= MrzToday, mrz);
+            Assert.Equal(expected, AgePolicy.Evaluate(mrz, MrzToday));
+        }
+    }
 
     [Fact]
     public void ParseMrzDate_InvalidDay_ClampsTo1()

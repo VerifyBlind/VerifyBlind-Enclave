@@ -13,6 +13,13 @@ namespace VerifyBlind.Enclave.Services;
 
 public class AwsKmsService : IKmsService, IDisposable
 {
+    /// <summary>
+    /// Sırları saran anahtar. Koda gömülü (PCR0'a dahil) ve tam ARN olmalı: relay'den ya da ortamdan
+    /// gelseydi, ele geçirilmiş sunucu kendi anahtarıyla sardığı sahte sırrı enclave'e açtırabilirdi.
+    /// </summary>
+    internal const string WrapKeyArn =
+        "arn:aws:kms:eu-central-1:075820825383:key/f7ad3e3c-fc8c-404f-8a82-0c84fc2c4c15";
+
     private readonly AmazonKeyManagementServiceClient _client;
     private readonly IConfiguration _configuration;
 
@@ -92,12 +99,14 @@ public class AwsKmsService : IKmsService, IDisposable
     // sır attestation koşullu Decrypt ile geliyor. Bu metodu GERİ EKLEME — eklendiği anda
     // "VerifyBlind takma adı kimliğe geri çeviremez" iddiası tekrar çöker.
 
-    public async Task<byte[]> DecryptWithAttestationAsync(byte[] ciphertext, byte[] attestationDocument, string purpose)
+    internal static DecryptRequest BuildDecryptRequest(byte[] ciphertext, byte[] attestationDocument, string purpose)
     {
         // EncryptionContext (AAD) — bootstrap'taki kms:Encrypt ile BİREBİR aynı olmalı (§4.1 bütünlük).
         // purpose: hangi sırrın açılacağını belirler (bkz. KmsPurpose). Yanlış değer → KMS reddeder.
-        var request = new DecryptRequest
+        return new DecryptRequest
         {
+            // Zarf başka bir anahtarla sarılmışsa KMS IncorrectKeyException döner.
+            KeyId = WrapKeyArn,
             CiphertextBlob = new MemoryStream(ciphertext),
             EncryptionContext = new Dictionary<string, string>
             {
@@ -110,8 +119,11 @@ public class AwsKmsService : IKmsService, IDisposable
                 AttestationDocument = new MemoryStream(attestationDocument)
             }
         };
+    }
 
-        var response = await _client.DecryptAsync(request);
+    public async Task<byte[]> DecryptWithAttestationAsync(byte[] ciphertext, byte[] attestationDocument, string purpose)
+    {
+        var response = await _client.DecryptAsync(BuildDecryptRequest(ciphertext, attestationDocument, purpose));
         // Recipient set olduğunda Plaintext BOŞ döner; sır CiphertextForRecipient (CMS) içindedir.
         if (response.CiphertextForRecipient == null)
             throw new InvalidOperationException("KMS Decrypt CiphertextForRecipient döndürmedi (Recipient/attestation desteği?).");

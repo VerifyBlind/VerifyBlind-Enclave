@@ -227,10 +227,10 @@ public static class MrzParser
 
     /// <summary>
     /// Parses MRZ date (YYMMDD) to DateTime.
-    /// For DOB: YY > 30 -> 19xx, else 20xx
+    /// For DOB: 20xx, or 19xx if that would be in the future (same rule as AgePolicy)
     /// For Expiry: always 20xx
     /// </summary>
-    internal static DateTime ParseMrzDate(string yymmdd, bool isExpiry = false)
+    internal static DateTime ParseMrzDate(string yymmdd, bool isExpiry = false, DateTime? today = null)
     {
         if (yymmdd.Length != 6) return DateTime.MinValue;
         
@@ -241,14 +241,12 @@ public static class MrzParser
         if (mm < 1 || mm > 12) mm = 1;
         if (dd < 1 || dd > 31) dd = 1;
 
-        int year;
-        if (isExpiry)
+        int year = 2000 + yy; // Expiry dates are always in 2000s
+        if (!isExpiry)
         {
-            year = 2000 + yy; // Expiry dates are always in 2000s
-        }
-        else
-        {
-            year = yy > 30 ? 1900 + yy : 2000 + yy; // DOB heuristic
+            var now = today ?? DateTime.UtcNow;
+            if ((year, mm, dd).CompareTo((now.Year, now.Month, now.Day)) > 0)
+                year -= 100; // Doğum tarihi gelecekte olamaz
         }
 
         try { return new DateTime(year, mm, dd); }
