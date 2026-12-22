@@ -51,7 +51,7 @@ public class RegisterVerifiedChipTests
     {
         var cms = new SignedCms(new ContentInfo(new Oid("2.23.136.1.1.1"), Lds(groups)));
         cms.ComputeSignature(new CmsSigner(DocumentSigner) { IncludeOption = X509IncludeOption.EndCertOnly });
-        return cms.Encode();
+        return Tlv(new byte[] { 0x77 }, cms.Encode());
     }
 
     private static async Task<RegistrationException> Register(byte[] dg1, byte[] dg15, bool withSignature = true)

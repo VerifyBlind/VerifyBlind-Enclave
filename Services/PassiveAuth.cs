@@ -51,29 +51,7 @@ public static class PassiveAuth
         
         Console.WriteLine("[Enclave] Pasif Kimlik Doğrulama başlatılıyor (SOD/CSCA imza kontrolü)...");
 
-        // FIX: Unwrap ICAO Application Tag 0x77 if present
-        try 
-        {
-            // Use AsnDecoder to parse the tag and find content offset
-            var tag = System.Formats.Asn1.Asn1Tag.Decode(sodBytes, out int _);
-            if (tag.TagClass == System.Formats.Asn1.TagClass.Application && tag.TagValue == 23)
-            {
-                Console.WriteLine("[Enclave] SOD'dan ICAO Etiketi 0x77 çözülüyor...");
-                System.Formats.Asn1.AsnDecoder.ReadEncodedValue(
-                    sodBytes, 
-                    System.Formats.Asn1.AsnEncodingRules.BER, 
-                    out int contentOffset, 
-                    out int contentLength, 
-                    out int _);
-                
-                // Extract inner content (SignedData)
-                sodBytes = sodBytes.AsSpan(contentOffset, contentLength).ToArray();
-            }
-        }
-        catch (Exception asnEx)
-        {
-            Console.WriteLine($"[Enclave] Etiket Çözme Uyarısı: {asnEx.Message}. Ham baytlarla devam ediliyor.");
-        }
+        sodBytes = UnwrapSod(sodBytes);
 
         var signedCms = new System.Security.Cryptography.Pkcs.SignedCms();
 try
@@ -83,7 +61,7 @@ try
         catch (System.Security.Cryptography.CryptographicException cex)
         {
             Console.WriteLine($"[Enclave] SOD Çözme BAŞARISIZ (CryptographicException): {cex.Message}");
-            Console.WriteLine($"[Enclave] SOD ham baytlar ({sodBytes.Length}): {Convert.ToHexString(sodBytes.AsSpan(0, Math.Min(64, sodBytes.Length)))}...");
+            Console.WriteLine($"[Enclave] SOD uzunluğu: {sodBytes.Length} bayt.");
             throw new PassiveAuthException($"Pasif Kimlik Doğrulama Başarısız: SOD yapısı çözümlenemedi. ({cex.Message})")
             { Profile = $"pa:sod-parse,sod:{sodBytes.Length}B,ex:{cex.GetType().Name}" };
         } 
@@ -244,6 +222,30 @@ Console.WriteLine($"[Enclave] SOD Doğrulaması Başarısız: {ex}");
 
         Console.WriteLine("[Enclave] Pasif Kimlik Doğrulama (SOD İmzası + DG Hash Doğrulaması) TAMAMLANDI ✓");
         return verified;
+    }
+
+    /// <summary>
+    /// 0x77 zarfını açar, içteki ContentInfo'yu döner. card_id ham SOD baytlarından türer: zarf dışı ya
+    /// da fazla bayt kabul edilirse aynı kart birden çok card_id üretir.
+    /// </summary>
+    private static byte[] UnwrapSod(byte[] sod)
+    {
+        try
+        {
+            var cms = BerTlv.ReadExact(sod, 0x77);
+            // Dolgulu uzunluk (83 00 ..) gerçek karttan gelemez: Android zarfı en kısa biçimde yeniden
+            // yazar, iOS okuyucusu 82'den uzun biçimi okuyamaz.
+            int header = cms.Length < 0x80 ? 2 : cms.Length < 0x100 ? 3 : cms.Length < 0x10000 ? 4 : 5;
+            if (sod.Length - cms.Length != header)
+                throw new TlvFormatException($"tlv:lenform,tag:77,len:{sod.Length}B");
+            BerTlv.ReadExact(cms, 0x30);
+            return cms;
+        }
+        catch (TlvFormatException ex)
+        {
+            throw new PassiveAuthException("Pasif Kimlik Doğrulama Başarısız: SOD zarfı geçersiz.")
+            { Profile = $"pa:sod-tlv,{ex.Profile}" };
+        }
     }
 
     internal static VerifiedDataGroups VerifyDGHashes(byte[] sodContent, string dg1Base64, string dg2Base64, string dg15Base64)
