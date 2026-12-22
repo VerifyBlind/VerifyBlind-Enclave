@@ -80,16 +80,6 @@ public class SodFormTests
         AssertRejected(WithExtraByte(Cms), "pa:sod-tlv,tlv:tag,want:77");
 
     [Fact]
-    public void ByteInsideWrapperAfterContentInfo_Rejected() =>
-        AssertRejected(Wrap(WithExtraByte(Cms)), "pa:sod-tlv,tlv:length,tag:30");
-
-    [Theory]
-    [InlineData(3)]
-    [InlineData(4)]
-    public void PaddedWrapperLength_Rejected(int lengthBytes) =>
-        AssertRejected(Wrap(Cms, lengthBytes), "pa:sod-tlv,tlv:lenform,tag:77");
-
-    [Fact]
     public void IndefiniteWrapperLength_Rejected() =>
         AssertRejected(new byte[] { 0x77, 0x80 }.Concat(Cms).Concat(new byte[2]).ToArray(),
             "pa:sod-tlv,tlv:lenform,tag:77");

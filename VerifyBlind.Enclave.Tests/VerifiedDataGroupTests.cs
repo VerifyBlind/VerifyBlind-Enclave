@@ -111,17 +111,19 @@ public class VerifiedDataGroupTests
         Assert.Equal(jpeg, Dg2FaceExtractor.ExtractFaceImage(dg2));
     }
 
-    // Konumlar: belge no 14, doğum 36, son geçerlilik 44, birleşik 59.
+    // Hane tutmaması kartı REDDETTİRMEZ (baytlar imzalı); yalnız hangi hanenin tutmadığı log'a yazılır.
     [Theory]
-    [InlineData(14)]
-    [InlineData(36)]
-    [InlineData(44)]
-    [InlineData(59)]
-    public void WrongCheckDigit_Rejected(int position)
+    [InlineData(14, "doc+comp")]
+    [InlineData(36, "dob+comp")]
+    [InlineData(44, "exp+comp")]
+    [InlineData(59, "comp")]
+    public void WrongCheckDigit_AcceptedAndReported(int position, string fields)
     {
         var c = SignedMrz.ToCharArray();
         c[position] = c[position] == '9' ? '0' : (char)(c[position] + 1);
-        Assert.ThrowsAny<Exception>(() => MrzParser.ParseDG1ToTicket(B64(Dg1(new string(c))), "pk", "TUR"));
+        var dg1 = B64(Dg1(new string(c)));
+        Assert.Equal("12345678901", MrzParser.ParseDG1ToTicket(dg1, "pk", "TUR").TCKN);
+        Assert.Equal($"mrz:check-digit,bad:{fields}", MrzParser.DescribeCheckDigits(dg1));
     }
 
     [Fact]
@@ -144,21 +146,11 @@ public class VerifiedDataGroupTests
 
     /// <summary>ICAO 9303-5 örnek kartı (Utopia) — kontrol hanesi hesabının bağımsız dayanağı.</summary>
     [Fact]
-    public void CheckDigits_IcaoSpecimen_Accepted() =>
-        MrzParser.ValidateCheckDigits(
+    public void CheckDigits_IcaoSpecimen_Match() =>
+        Assert.Equal("mrz:check-digit,ok", MrzParser.DescribeCheckDigits(B64(Dg1(
             "I<UTOD231458907<<<<<<<<<<<<<<<" +
             "7408122F1204159UTO<<<<<<<<<<<6" +
-            "ERIKSSON<<ANNA<MARIA<<<<<<<<<<");
-
-    [Fact]
-    public void CheckDigitRejection_NamesFieldWithoutValues()
-    {
-        var c = SignedMrz.ToCharArray();
-        c[59] = c[59] == '9' ? '0' : (char)(c[59] + 1);
-        var ex = Assert.Throws<Dg1ParseException>(() =>
-            MrzParser.ParseDG1ToTicket(B64(Dg1(new string(c))), "pk", "TUR"));
-        Assert.Equal("mrz:check-digit,bad:comp", ex.Profile);
-    }
+            "ERIKSSON<<ANNA<MARIA<<<<<<<<<<"))));
 
     [Fact]
     public void NonDigitExpiry_RejectedWithoutLeakingValue()
@@ -167,7 +159,7 @@ public class VerifiedDataGroupTests
         c[38] = 'X';
         var ex = Assert.Throws<Dg1ParseException>(() =>
             MrzParser.ParseDG1ToTicket(B64(Dg1(FixCheckDigits(new string(c)))), "pk", "TUR"));
-        Assert.Equal("mrz:check-digit,bad:exp-nondigit", ex.Profile);
+        Assert.Equal("mrz:date,bad:exp", ex.Profile);
         Assert.DoesNotContain("X1231", ex.Message);
     }
 }

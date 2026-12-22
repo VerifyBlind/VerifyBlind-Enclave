@@ -228,20 +228,14 @@ Console.WriteLine($"[Enclave] SOD Doğrulaması Başarısız: {ex}");
     }
 
     /// <summary>
-    /// 0x77 zarfını açar, içteki ContentInfo'yu döner. Zarf dışı ya da fazla bayt kabul edilmez.
+    /// 0x77 zarfını açar, içteki ContentInfo'yu döner. İçerideki yazım farkları (DER olmayan uzunluk vb.)
+    /// REDDEDİLMEZ: güvenliği imza sağlar, card_id de yalnız imzalı içerikten türer.
     /// </summary>
     private static byte[] UnwrapSod(byte[] sod)
     {
         try
         {
-            var cms = BerTlv.ReadExact(sod, 0x77);
-            // Dolgulu uzunluk (83 00 ..) gerçek karttan gelemez: Android zarfı en kısa biçimde yeniden
-            // yazar, iOS okuyucusu 82'den uzun biçimi okuyamaz.
-            int header = cms.Length < 0x80 ? 2 : cms.Length < 0x100 ? 3 : cms.Length < 0x10000 ? 4 : 5;
-            if (sod.Length - cms.Length != header)
-                throw new TlvFormatException($"tlv:lenform,tag:77,len:{sod.Length}B");
-            BerTlv.ReadExact(cms, 0x30);
-            return cms;
+            return BerTlv.ReadExact(sod, 0x77);
         }
         catch (TlvFormatException ex)
         {

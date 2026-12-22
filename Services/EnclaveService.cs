@@ -389,7 +389,7 @@ public class EnclaveService
             // Kimlik değerleri (TCKN, ad, soyad) maskeli hâlde bile yazılmaz: diag satırları relay
             // loguna düşer, aydınlatma metni ise bu verilerin relay ile paylaşılmadığını söyler.
             Console.WriteLine("[Enclave] GERÇEK VERİ ÇIKARILDI ✓");
-            diag.Ok("DG1 Parse", $"Country={ticketPayload.CountryIsoCode}");
+            diag.Ok("DG1 Parse", $"Country={ticketPayload.CountryIsoCode}, {MrzParser.DescribeCheckDigits(payload.DG1)}");
         }
         catch (Exception ex)
         {
@@ -458,7 +458,7 @@ public class EnclaveService
             ticketPayload.PersonId = personId;
             ticketPayload.CardId   = cardId;
 
-            diag.Ok("ID Generation", $"PersonId={personId[..8]}.., CardId={cardId[..8]}..");
+            diag.Ok("ID Generation", $"PersonId={Mask8(personId)}, CardId={Mask8(cardId)}");
         }
         catch (Exception ex)
         {
@@ -1045,7 +1045,7 @@ string? partnerId = null;
             personId = signedTicket.Payload.PersonId;
             diag.Ok($"[Enclave] person_id ticket'tan okundu: {(personId.Length > 8 ? personId[..8] : personId)}...");
 
-            diag.Ok("UserId+PersonId", $"user={userId[..8]}.., person={personId[..8]}..");
+            diag.Ok("UserId+PersonId", $"user={Mask8(userId)}, person={Mask8(personId)}");
         }
         else
         {

@@ -58,7 +58,9 @@ public static class MrzParser
         if (policyVerdict != DocumentPolicy.Verdict.Accepted)
             throw new Exception($"Bu belge desteklenmemektedir (politika: {policyVerdict}).");
 
-        ValidateCheckDigits(mrzString);
+        // int.Parse hatası değeri mesajına koyar; tarih dışı içerik oraya ulaşmadan burada reddedilir.
+        if (!dob.All(char.IsAsciiDigit)) throw new Dg1ParseException("mrz:date,bad:dob");
+        if (!expiry.All(char.IsAsciiDigit)) throw new Dg1ParseException("mrz:date,bad:exp");
 
         // Cinsiyet BİLEREK yazılmaz: kişiye ait bir alandır ve teşhise bir şey katmaz.
         Console.WriteLine($"[Enclave] DG1 Ayrıştırıldı: Ülke={issuingCountry}, Uyruk={nationality}");
@@ -186,11 +188,15 @@ public static class MrzParser
     }
 
     /// <summary>
-    /// TD1 kontrol haneleri (ICAO 9303-5): belge no, doğum tarihi, son geçerlilik, birleşik hane.
-    /// Tutmayanların yalnız ADI profile yazılır, değeri asla.
+    /// TD1 kontrol haneleri (ICAO 9303-5): belge no, doğum tarihi, son geçerlilik, birleşik hane. Yalnız
+    /// TEŞHİS, ret sebebi DEĞİL: baytlar zaten SOD imzasına bağlı, standart dışı basım geçerli kart olabilir.
+    /// Tutmayanların yalnız ADI döner, değeri asla.
     /// </summary>
-    internal static void ValidateCheckDigits(string td1)
+    internal static string DescribeCheckDigits(string dg1Base64)
     {
+        var td1 = ExtractMrzFromDG1(Convert.FromBase64String(dg1Base64));
+        if (td1.Length != 90) return $"mrz:length,len:{td1.Length}";
+
         var failed = new List<string>();
         if (!CheckDigitMatches(td1.Substring(5, 9), td1[14])) failed.Add("doc");
         if (!CheckDigitMatches(td1.Substring(30, 6), td1[36])) failed.Add("dob");
@@ -198,12 +204,7 @@ public static class MrzParser
         var composite = td1.Substring(5, 25) + td1.Substring(30, 7) + td1.Substring(38, 7) + td1.Substring(48, 11);
         if (!CheckDigitMatches(composite, td1[59])) failed.Add("comp");
 
-        // int.Parse hatası değeri mesajına koyar; tarih dışı içerik oraya ulaşmadan burada reddedilir.
-        if (!td1.Substring(30, 6).All(char.IsAsciiDigit)) failed.Add("dob-nondigit");
-        if (!td1.Substring(38, 6).All(char.IsAsciiDigit)) failed.Add("exp-nondigit");
-
-        if (failed.Count > 0)
-            throw new Dg1ParseException($"mrz:check-digit,bad:{string.Join("+", failed)}");
+        return failed.Count == 0 ? "mrz:check-digit,ok" : $"mrz:check-digit,bad:{string.Join("+", failed)}";
     }
 
     private static bool CheckDigitMatches(string field, char digit)

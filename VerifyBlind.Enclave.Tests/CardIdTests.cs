@@ -22,9 +22,10 @@ namespace VerifyBlind.Enclave.Tests;
 public class CardIdTests
 {
     private static readonly RSA ChipKey = RSA.Create(2048);
+    private static X509Certificate2 Ca = null!;
     private static readonly X509Certificate2 DocumentSigner = CreateTrustChain();
-    private static readonly byte[] Dg2 = Dg2TestFixtures.ValidDg2;
-    private static readonly byte[] CardDg15 = Dg15(ChipKey.ExportSubjectPublicKeyInfo());
+    internal static readonly byte[] Dg2 = Dg2TestFixtures.ValidDg2;
+    internal static readonly byte[] CardDg15 = Dg15(ChipKey.ExportSubjectPublicKeyInfo());
     private static readonly byte[] CardA = CardDg1("123456789");
     private static readonly byte[] CardB = CardDg1("987654321");
 
@@ -39,7 +40,7 @@ public class CardIdTests
         var caReq = new CertificateRequest("CN=Test CSCA CardId", caKey, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
         caReq.CertificateExtensions.Add(new X509BasicConstraintsExtension(true, false, 0, true));
         var from = DateTimeOffset.UtcNow.AddDays(-1);
-        var ca = caReq.CreateSelfSigned(from, from.AddYears(1));
+        var ca = Ca = caReq.CreateSelfSigned(from, from.AddYears(1));
 
         // Kayıt yalnız TUR kabul eder. Sahte kök diske yazılmaz, yalnız bu test sürecinin önbelleğine girer.
         var cache = (ConcurrentDictionary<string, X509Certificate2Collection>)typeof(PassiveAuth)
@@ -51,6 +52,18 @@ public class CardIdTests
         return dsReq.Create(ca, from, from.AddMonths(6), RandomNumberGenerator.GetBytes(12)).CopyWithPrivateKey(dsKey);
     }
 
+    /// <summary>Aynı sahte köke bağlı ikinci bir belge imzacısı (RSA ya da ECDSA).</summary>
+    internal static X509Certificate2 IssueSigner(AsymmetricAlgorithm key)
+    {
+        var name = new X500DistinguishedName("CN=Test DS Cesit");
+        var req = key is ECDsa ec
+            ? new CertificateRequest(name, ec, HashAlgorithmName.SHA256)
+            : new CertificateRequest(name, (RSA)key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        var gen = X509SignatureGenerator.CreateForRSA(Ca.GetRSAPrivateKey()!, RSASignaturePadding.Pkcs1);
+        var cert = req.Create(Ca.SubjectName, gen, Ca.NotBefore, Ca.NotBefore.AddMonths(6), RandomNumberGenerator.GetBytes(12));
+        return key is ECDsa e ? cert.CopyWithPrivateKey(e) : cert.CopyWithPrivateKey((RSA)key);
+    }
+
     private static SignedCms Sign(byte[] dg1)
     {
         var cms = new SignedCms(new ContentInfo(new Oid("2.23.136.1.1.1"), Lds((1, dg1), (2, Dg2), (15, CardDg15))));
@@ -60,7 +73,7 @@ public class CardIdTests
 
     private static byte[] Sod(SignedCms cms) => Tlv(new byte[] { 0x77 }, cms.Encode());
 
-    private static async Task<string> RegisterCardId(byte[] dg1, byte[] sod)
+    internal static async Task<string> RegisterCardId(byte[] dg1, byte[] sod)
     {
         const string nonce = "test-nonce";
         var challenge = SHA256.HashData(Encoding.UTF8.GetBytes(nonce))[..8];
