@@ -13,19 +13,28 @@ namespace VerifyBlind.Enclave.Services;
 /// </summary>
 public static class PassiveAuth
 {
+    /// <summary>
+    /// Özeti SOD'a karşı doğrulanmış baytlar. DG1, DG2 ve DG15 yalnız buradan okunmalı.
+    /// Summary relay'de görünen kısa özettir (ör. "DG1:LDS DG2:LDS DG15:LDS").
+    /// </summary>
+    internal sealed record VerifiedDataGroups(byte[] Dg1, byte[] Dg2, byte[]? Dg15, string Summary);
+
     // Cache for Trusted Certificates by Country (e.g., "TUR" -> Collection)
     private static readonly ConcurrentDictionary<string, System.Security.Cryptography.X509Certificates.X509Certificate2Collection> _countryCertsCache = new();
 
     // Cache for CRL entries by Country (e.g., "TUR" -> list of revoked serial numbers)
     private static readonly ConcurrentDictionary<string, HashSet<string>> _countryCrlCache = new();
-    /// <summary>Verifies passive auth and returns a short DG-hash summary (e.g. "DG1:LDS DG2:LDS DG15:LDS")
-    /// for the relay-visible diag. Throws on any failure.</summary>
-    internal static string Verify(string sodBase64, string dg1Base64, string dg2Base64, string dg15Base64)
+    /// <summary>Verifies passive auth and returns the data-group bytes whose hash matched the SOD.
+    /// Throws on any failure.</summary>
+    internal static VerifiedDataGroups Verify(string sodBase64, string dg1Base64, string dg2Base64, string dg15Base64)
     {
         Console.WriteLine("[Enclave] Pasif Kimlik Doğrulama başlatılıyor (CSCA Kontrolü + DG Hash Doğrulaması)...");
         
 // 1. Get Country from DG1 to find correct CSCA folder
         var countryCode = MrzParser.GetIssuingCountryFromDG1(dg1Base64);
+        if (countryCode == "UNKNOWN")
+            throw new PassiveAuthException("DG1 okunamadı, belgenin ülkesi belirlenemiyor.")
+            { Profile = $"pa:dg1-unreadable,{MrzParser.DescribeDg1Problem(dg1Base64)}" };
         Console.WriteLine($"[Enclave] Belge Ülkesi: {countryCode}. CSCA/{countryCode} yükleniyor...");
         
         // 2. Load/Cache certificates for this specific country
@@ -231,15 +240,13 @@ Console.WriteLine($"[Enclave] SOD Doğrulaması Başarısız: {ex}");
 
         // 4. Verify DG Hashes against SOD Content
         Console.WriteLine("[Enclave] Veri Grubu Hash'leri doğrulanıyor...");
-        var dgSummary = VerifyDGHashes(signedCms.ContentInfo.Content, dg1Base64, dg2Base64, dg15Base64);
+        var verified = VerifyDGHashes(signedCms.ContentInfo.Content, dg1Base64, dg2Base64, dg15Base64);
 
         Console.WriteLine("[Enclave] Pasif Kimlik Doğrulama (SOD İmzası + DG Hash Doğrulaması) TAMAMLANDI ✓");
-        // Returned summary is surfaced in the relay-visible diag (e.g. "DG1:LDS DG2:LDS DG15:LDS"),
-        // so DG2 binding can be confirmed from normal logs without the enclave console.
-        return dgSummary;
+        return verified;
     }
 
-    internal static string VerifyDGHashes(byte[] sodContent, string dg1Base64, string dg2Base64, string dg15Base64)
+    internal static VerifiedDataGroups VerifyDGHashes(byte[] sodContent, string dg1Base64, string dg2Base64, string dg15Base64)
     {
         // Parse the ICAO 9303 LDSSecurityObject ONCE: it maps each data-group number to its expected
         // hash. When parsing succeeds we bind each DG to its OWN slot (DG1→[1], DG2→[2], DG15→[15]) —
@@ -253,65 +260,58 @@ Console.WriteLine($"[Enclave] SOD Doğrulaması Başarısız: {ex}");
         var summary = new List<string>();
 
         // DG1 (MRZ) — required.
-        summary.Add("DG1:" + VerifyOneDgHash(sodContent, lds, dgNumber: 1, dgBase64: dg1Base64, required: true));
+        var (dg1, dg1Match) = VerifyOneDgHash(sodContent, lds, dgNumber: 1, tag: 0x61, dgBase64: dg1Base64);
+        summary.Add("DG1:" + dg1Match);
 
         // DG2 (face) — required. Without this the biometric photo is NOT cryptographically bound to
         // the document: an attacker could pair a genuine SOD/DG1 with a substituted face and still
         // pass the face match. The raw DG2 bytes must be supplied by the client; the enclave verifies
         // them here AND extracts the biometric face from them (Dg2FaceExtractor) — never from a
         // separate client-supplied image. (Security review Y-3 + DG2_Photo removal.)
-        summary.Add("DG2:" + VerifyOneDgHash(sodContent, lds, dgNumber: 2, dgBase64: dg2Base64, required: true));
+        var (dg2, dg2Match) = VerifyOneDgHash(sodContent, lds, dgNumber: 2, tag: 0x75, dgBase64: dg2Base64);
+        summary.Add("DG2:" + dg2Match);
 
         // DG15 (Active Authentication public key) — only present on chip-auth capable cards.
+        byte[]? dg15 = null;
         if (!string.IsNullOrEmpty(dg15Base64))
-            summary.Add("DG15:" + VerifyOneDgHash(sodContent, lds, dgNumber: 15, dgBase64: dg15Base64, required: true));
+        {
+            (dg15, var dg15Match) = VerifyOneDgHash(sodContent, lds, dgNumber: 15, tag: 0x6F, dgBase64: dg15Base64);
+            summary.Add("DG15:" + dg15Match);
+        }
 
-        return string.Join(" ", summary); // e.g. "DG1:LDS DG2:LDS DG15:LDS" (LDS=strict slot, scan=fallback)
+        return new VerifiedDataGroups(dg1, dg2, dg15, string.Join(" ", summary)); // e.g. "DG1:LDS DG2:LDS DG15:LDS" (LDS=strict slot, scan=fallback)
     }
 
     /// <summary>
     /// Verifies a single data group's hash against the SOD. Strict when the LDSSecurityObject parsed
     /// (compares against that DG's exact slot); otherwise falls back to the legacy multi-algorithm scan.
     /// </summary>
-    // Returns "LDS" (strict slot match), "scan" (fallback scan match) or "absent" (optional DG not sent).
-    private static string VerifyOneDgHash(byte[] sodContent, LdsSecurityObject? lds, int dgNumber, string dgBase64, bool required)
+    // Match: "LDS" (strict slot match) or "scan" (fallback scan match).
+    private static (byte[] Verified, string Match) VerifyOneDgHash(
+        byte[] sodContent, LdsSecurityObject? lds, int dgNumber, byte tag, string dgBase64)
     {
         if (string.IsNullOrEmpty(dgBase64))
-        {
-            if (required)
-                throw new PassiveAuthException($"DG{dgNumber} eksik — SOD bağlama doğrulaması yapılamıyor (istemci ham DG{dgNumber} baytlarını göndermeli).")
-                { Profile = $"pa:dg-missing,dg:{dgNumber}" };
-            return "absent";
-        }
+            throw new PassiveAuthException($"DG{dgNumber} eksik — SOD bağlama doğrulaması yapılamıyor (istemci ham DG{dgNumber} baytlarını göndermeli).")
+            { Profile = $"pa:dg-missing,dg:{dgNumber}" };
 
         byte[] dgBytes;
         try { dgBytes = Convert.FromBase64String(dgBase64); }
         catch { throw new PassiveAuthException($"DG{dgNumber} Base64 çözümlenemedi.") { Profile = $"pa:dg-decode,dg:{dgNumber}" }; }
 
-        // Candidate byte representations. Some readers strip the outer TLV wrapper (DG tags 0x61/0x75/
-        // 0x6F or context tag 0x5F); also try the inner content so a valid card is never rejected.
-        var candidates = new List<byte[]> { dgBytes };
-        if (dgBytes.Length > 2 && (dgBytes[0] == 0x61 || dgBytes[0] == 0x75 || dgBytes[0] == 0x6F || dgBytes[0] == 0x5F))
-        {
-            int skip = (dgBytes[1] & 0x80) == 0 ? 2 : 2 + (dgBytes[1] & 0x7F);
-            if (dgBytes.Length > skip) candidates.Add(dgBytes.AsSpan(skip).ToArray());
-        }
-
+        // ICAO özeti EF'nin TAMAMI üzerindendir (etiket + uzunluk + içerik) ve iki istemci de tamamını
+        // gönderir. Verinin bir bölümünün özeti ASLA kabul edilmez: kalan baytlar imzasız olurdu.
         // Strict path: LDS parsed and carries a slot for this DG → the computed hash must equal it.
         if (lds != null && lds.Hashes.TryGetValue(dgNumber, out var expected))
         {
-            foreach (var cand in candidates)
+            var actual = HashWith(lds.DigestAlgorithm, dgBytes);
+            if (actual.Length == expected.Length &&
+                System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(actual, expected))
             {
-                var actual = HashWith(lds.DigestAlgorithm, cand);
-                if (actual.Length == expected.Length &&
-                    System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(actual, expected))
-                {
-                    Console.WriteLine($"[Enclave] DG{dgNumber} Hash DOĞRULANDI ✓ (LDS slotu, {lds.DigestAlgorithm})");
-                    return "LDS";
-                }
+                Console.WriteLine($"[Enclave] DG{dgNumber} Hash DOĞRULANDI ✓ (LDS slotu, {lds.DigestAlgorithm})");
+                return (RequireExactTlv(dgBytes, dgNumber, tag), "LDS");
             }
             throw new PassiveAuthException($"DG{dgNumber} Hash Uyuşmazlığı! Hesaplanan hash, SOD'daki DG{dgNumber} slotuyla eşleşmiyor ({lds.DigestAlgorithm}). Belge ile bu veri grubu uyuşmuyor.")
-            { Profile = $"pa:dg-hash,dg:{dgNumber},alg:{lds.DigestAlgorithm},len:{dgBytes.Length}B" };
+            { Profile = $"pa:dg-hash,dg:{dgNumber},alg:{lds.DigestAlgorithm},len:{dgBytes.Length}B,{DescribeTlv(dgBytes, tag, lds.DigestAlgorithm, expected)}" };
         }
 
         // Fallback path: LDS could not be parsed (or had no slot for this DG) → legacy multi-algorithm scan.
@@ -319,18 +319,36 @@ Console.WriteLine($"[Enclave] SOD Doğrulaması Başarısız: {ex}");
         string[] algos = { "SHA-256", "SHA-1", "SHA-384", "SHA-512" };
         foreach (var algo in algos)
         {
-            foreach (var cand in candidates)
+            if (SearchHashInSOD(sodContent, dgNumber, HashWith(algo, dgBytes)))
             {
-                var actual = HashWith(algo, cand);
-                if (SearchHashInSOD(sodContent, dgNumber, actual))
-                {
-                    Console.WriteLine($"[Enclave] DG{dgNumber} Hash DOĞRULANDI ✓ (yedek tarama, {algo})");
-                    return "scan";
-                }
+                Console.WriteLine($"[Enclave] DG{dgNumber} Hash DOĞRULANDI ✓ (yedek tarama, {algo})");
+                return (RequireExactTlv(dgBytes, dgNumber, tag), "scan");
             }
         }
         throw new PassiveAuthException($"DG{dgNumber} Hash Uyuşmazlığı! (SHA-1/256/384/512 ile SOD'da eşleşme bulunamadı). NFC okuma sırasında veri bozulması olabilir.")
         { Profile = $"pa:dg-hash-nomatch,dg:{dgNumber},len:{dgBytes.Length}B" };
+    }
+
+    private static byte[] RequireExactTlv(byte[] dgBytes, int dgNumber, byte tag)
+    {
+        try { BerTlv.ReadExact(dgBytes, tag); }
+        catch (TlvFormatException ex)
+        {
+            throw new PassiveAuthException($"DG{dgNumber} yapısı geçersiz: bildirilen uzunluk ile veri uyuşmuyor.")
+            { Profile = $"pa:dg-tlv,dg:{dgNumber},{ex.Profile}" };
+        }
+        return dgBytes;
+    }
+
+    // Yalnız teşhis, kabul yolu DEĞİL. "inner:match" = kartın SOD'u özeti dış zarfsız hesaplamış olabilir.
+    private static string DescribeTlv(byte[] dgBytes, byte tag, string algo, byte[] expected)
+    {
+        try
+        {
+            var inner = HashWith(algo, BerTlv.ReadExact(dgBytes, tag));
+            return inner.AsSpan().SequenceEqual(expected) ? "tlv:ok,inner:match" : "tlv:ok";
+        }
+        catch (TlvFormatException ex) { return ex.Profile; }
     }
 
     private static byte[] HashWith(string algo, byte[] data)

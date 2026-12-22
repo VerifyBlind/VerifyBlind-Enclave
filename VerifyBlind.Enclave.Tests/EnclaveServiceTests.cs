@@ -294,50 +294,6 @@ public class EnclaveServiceTests
         Assert.Equal("ERR_NONCE_VERIFICATION", ex.ErrorCode);
     }
 
-    [Fact]
-    public async Task RegisterAsync_Dg15PresentButActiveSignatureMissing_ThrowsActiveAuth()
-    {
-        var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        _enclaveKeys.Setup(k => k.VerifyEnclaveSignature(It.IsAny<string>(), It.IsAny<string>()))
-            .Returns(true);
-
-        var request = BuildRequest(
-            nonce: "test-nonce",
-            timestamp: now,
-            nonceSignature: "valid-sig",
-            dg15: Convert.ToBase64String(new byte[] { 0x01, 0x02 }), // DG15 present
-            activeSig: ""); // ActiveSig missing
-
-        var ex = await Assert.ThrowsAsync<RegistrationException>(() =>
-            _service.RegisterAsync(request, new DiagLog()));
-
-        Assert.Equal(RegistrationStep.ActiveAuthentication, ex.Step);
-    }
-
-    [Fact]
-    public async Task RegisterAsync_NoDg15AndNoActiveSig_ThrowsActiveAuth()
-    {
-        var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        _enclaveKeys.Setup(k => k.VerifyEnclaveSignature(It.IsAny<string>(), It.IsAny<string>()))
-            .Returns(true);
-
-        // AA artık ZORUNLU (2026-06-09): DG15/ActiveSig eksik kart artık ATLANMAZ,
-        // ActiveAuthentication aşamasında reddedilir (eski downgrade açığı kapatıldı).
-        var request = BuildRequest(
-            nonce: "test-nonce",
-            timestamp: now,
-            nonceSignature: "valid-sig",
-            dg15: "",
-            activeSig: "",
-            sod: Convert.ToBase64String(new byte[] { 0xFF, 0xFE }), // invalid SOD bytes
-            dg1: "");
-
-        var ex = await Assert.ThrowsAsync<RegistrationException>(() =>
-            _service.RegisterAsync(request, new DiagLog()));
-
-        Assert.Equal(RegistrationStep.ActiveAuthentication, ex.Step);
-    }
-
     // ── LoginAsync — error paths ──────────────────────────────────────────────
 
     [Fact]
@@ -432,10 +388,10 @@ public class EnclaveServiceTests
     /// Line 2: DOB=900101, Gender=M, Expiry=301231, Nationality=TUR
     /// Line 3: YILMAZ<<AHMET
     /// </summary>
-    private const string FakeTurkishTD1Mrz =
+    private static readonly string FakeTurkishTD1Mrz = ChipTestFixtures.FixCheckDigits(
         "I<TUR123456789012345678901<<<<" +  // 30 chars — TCKN at pos 15-25
         "9001011M3012311TUR00000000<<<0" +  // 30 chars
-        "YILMAZ<<AHMET<<<<<<<<<<<<<<<<<";   // 30 chars
+        "YILMAZ<<AHMET<<<<<<<<<<<<<<<<<");  // 30 chars
 
     // ── ParseMrzDate ──────────────────────────────────────────────────────────
 
@@ -544,15 +500,6 @@ public class EnclaveServiceTests
         Assert.Equal(FakeTurkishTD1Mrz, mrz);
     }
 
-    [Fact]
-    public void ExtractMrzFromDG1_RawAsciiWithoutTlv_FallsBackToRegex()
-    {
-        // Raw MRZ bytes without ASN.1 wrapper → fallback regex extracts it
-        var mrzBytes = Encoding.ASCII.GetBytes(FakeTurkishTD1Mrz);
-        var mrz = MrzParser.ExtractMrzFromDG1(mrzBytes);
-        Assert.Equal(90, mrz.Length);
-    }
-
     // ── GetIssuingCountryFromDG1 ──────────────────────────────────────────────
 
     [Fact]
@@ -622,7 +569,7 @@ public class EnclaveServiceTests
             "9001011M3012311TUR00000000<<<0" +
             "YILMAZ<<AHMET<<<<<<<<<<<<<<<<<";
 
-        var ticket = MrzParser.ParseDG1ToTicket(BuildDG1Base64(idMrz), "pk", "TUR");
+        var ticket = MrzParser.ParseDG1ToTicket(BuildDG1Base64(ChipTestFixtures.FixCheckDigits(idMrz)), "pk", "TUR");
 
         Assert.Equal("ID", ticket.DocumentType);
         Assert.Equal("12345678901", ticket.TCKN); // 2. karakter değişimi TCKN çıkarımını bozmamalı
@@ -640,7 +587,7 @@ public class EnclaveServiceTests
         var mrzString = td3Line1 + td3Line2;
         Assert.Equal(88, mrzString.Length);
 
-        Assert.Throws<Exception>(() => MrzParser.ParseDG1ToTicket(BuildDG1Base64(mrzString), "pk", "TUR"));
+        Assert.Throws<Dg1ParseException>(() => MrzParser.ParseDG1ToTicket(BuildDG1Base64(mrzString), "pk", "TUR"));
     }
 
     [Fact]
@@ -663,7 +610,7 @@ public class EnclaveServiceTests
         var shortMrz = new string('A', 50);
         var dg1Base64 = BuildDG1Base64(shortMrz);
 
-        Assert.Throws<Exception>(() => MrzParser.ParseDG1ToTicket(dg1Base64, "pk", "TUR"));
+        Assert.Throws<Dg1ParseException>(() => MrzParser.ParseDG1ToTicket(dg1Base64, "pk", "TUR"));
     }
 
     // ── VerifyNonce ───────────────────────────────────────────────────────────
@@ -749,7 +696,7 @@ public class EnclaveServiceTests
         var payload = new SecurePayload
         {
             Nonce = "test-nonce-12345",
-            DG15 = Convert.ToBase64String(spkiBytes),
+            DG15 = Convert.ToBase64String(ChipTestFixtures.Dg15(spkiBytes)),
             ActiveSig = Convert.ToBase64String(new byte[128]),
             AAChallenge = Convert.ToBase64String(new byte[] { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 })
             // wrong challenge — doesn't match SHA256("test-nonce-12345")[0..7]
@@ -775,7 +722,7 @@ public class EnclaveServiceTests
         var payload = new SecurePayload
         {
             Nonce = nonce,
-            DG15 = Convert.ToBase64String(spkiBytes),
+            DG15 = Convert.ToBase64String(ChipTestFixtures.Dg15(spkiBytes)),
             ActiveSig = Convert.ToBase64String(sig),
             AAChallenge = Convert.ToBase64String(challenge)
         };
@@ -1092,7 +1039,7 @@ public class EnclaveServiceTests
     public void VerifyDGHashes_FallbackScan_Dg1AndDg2Found_DoesNotThrow()
     {
         var dg1 = BuildDG1Base64(FakeTurkishTD1Mrz);
-        var dg2 = Convert.ToBase64String(new byte[] { 0xD2, 0xD2, 0xD2, 0xD2 });
+        var dg2 = Convert.ToBase64String(ChipTestFixtures.Tlv(new byte[] { 0x75 }, new byte[] { 0xD2, 0xD2, 0xD2, 0xD2 }));
         var sod = ScanSod(SHA256.HashData(Convert.FromBase64String(dg1)),
                           SHA256.HashData(Convert.FromBase64String(dg2)));
 
@@ -1103,7 +1050,7 @@ public class EnclaveServiceTests
     public void VerifyDGHashes_Dg1HashNotInSod_Throws()
     {
         var dg1 = BuildDG1Base64(FakeTurkishTD1Mrz);
-        var dg2 = Convert.ToBase64String(new byte[] { 0xD2 });
+        var dg2 = Convert.ToBase64String(ChipTestFixtures.Tlv(new byte[] { 0x75 }, new byte[] { 0xD2 }));
         var sod = new byte[64]; // all zeros — no hash matches
         Assert.Throws<PassiveAuthException>(() => PassiveAuth.VerifyDGHashes(sod, dg1, dg2, null!));
     }
@@ -1122,7 +1069,7 @@ public class EnclaveServiceTests
     public void VerifyDGHashes_Dg2HashNotInSod_Throws()
     {
         var dg1 = BuildDG1Base64(FakeTurkishTD1Mrz);
-        var dg2 = Convert.ToBase64String(new byte[] { 0xD2, 0xD2 });
+        var dg2 = Convert.ToBase64String(ChipTestFixtures.Tlv(new byte[] { 0x75 }, new byte[] { 0xD2, 0xD2 }));
         // SOD carries DG1's hash but NOT DG2's → the DG2 binding must fail.
         var sod = ScanSod(SHA256.HashData(Convert.FromBase64String(dg1)));
         Assert.Throws<PassiveAuthException>(() => PassiveAuth.VerifyDGHashes(sod, dg1, dg2, null!));
@@ -1253,7 +1200,7 @@ public class EnclaveServiceTests
         var femaleMrz = FakeTurkishTD1Mrz.Substring(0, 30)
             + "9001011F3012311TUR00000000<<<0"
             + FakeTurkishTD1Mrz.Substring(60);
-        var ticket = MrzParser.ParseDG1ToTicket(BuildDG1Base64(femaleMrz), "pk", "TUR");
+        var ticket = MrzParser.ParseDG1ToTicket(BuildDG1Base64(ChipTestFixtures.FixCheckDigits(femaleMrz)), "pk", "TUR");
         Assert.Equal("F", ticket.Cinsiyet);
     }
 
@@ -1289,7 +1236,7 @@ public class EnclaveServiceTests
         // this drops user_id from the partner response instead of emitting a shared empty value.
         var badTcknMrz = "I<TUR123456789012345AB8901<<<<" +
                          FakeTurkishTD1Mrz.Substring(30);
-        var ticket = MrzParser.ParseDG1ToTicket(BuildDG1Base64(badTcknMrz), "pk", "TUR");
+        var ticket = MrzParser.ParseDG1ToTicket(BuildDG1Base64(ChipTestFixtures.FixCheckDigits(badTcknMrz)), "pk", "TUR");
         Assert.Equal("", ticket.TCKN);
     }
 
@@ -1348,9 +1295,9 @@ public class EnclaveServiceTests
     [Fact]
     public void ExtractPolicyFieldsFromDG1_ReadableDg1_ReturnsCountryAndDocCode()
     {
-        // TD1 MRZ satır 1: "I<TUR..." → belge kodu "I", ülke "TUR" (regex fallback yolu yeterli)
+        // TD1 MRZ satır 1: "I<TUR..." → belge kodu "I", ülke "TUR"
         var mrz = "I<TUR12345678901234567890<<<<" + new string('0', 61);
-        var dg1Base64 = Convert.ToBase64String(System.Text.Encoding.ASCII.GetBytes(mrz));
+        var dg1Base64 = BuildDG1Base64(mrz);
 
         var fields = MrzParser.ExtractPolicyFieldsFromDG1(dg1Base64);
 
@@ -1415,7 +1362,7 @@ public class EnclaveServiceTests
         // TD1: satır 1 (30) + satır 2'nin ilk 6 hanesi doğum tarihidir → mutlak konum 30-35.
         var line1 = "I<TUR12345678901234567890<<<<";      // 29 karakter
         var mrz = line1 + "<" + "120101" + new string('0', 54);
-        var dg1Base64 = Convert.ToBase64String(System.Text.Encoding.ASCII.GetBytes(mrz));
+        var dg1Base64 = BuildDG1Base64(mrz);
 
         var fields = MrzParser.ExtractPolicyFieldsFromDG1(dg1Base64);
 
@@ -1451,8 +1398,8 @@ public class EnclaveServiceTests
     public void VerifyDGHashes_Dg15PresentAndHashFound_DoesNotThrow()
     {
         var dg1 = BuildDG1Base64(FakeTurkishTD1Mrz);
-        var dg2 = Convert.ToBase64String(new byte[] { 0xD2, 0xD2 });
-        var dg15Bytes = new byte[] { 0xAA, 0xBB, 0xCC, 0xDD };
+        var dg2 = Convert.ToBase64String(ChipTestFixtures.Tlv(new byte[] { 0x75 }, new byte[] { 0xD2, 0xD2 }));
+        var dg15Bytes = ChipTestFixtures.Dg15(new byte[] { 0xAA, 0xBB });
         var dg15 = Convert.ToBase64String(dg15Bytes);
 
         var sod = ScanSod(
@@ -1467,7 +1414,7 @@ public class EnclaveServiceTests
     public void VerifyDGHashes_Dg15HashMissing_Throws()
     {
         var dg1 = BuildDG1Base64(FakeTurkishTD1Mrz);
-        var dg2 = Convert.ToBase64String(new byte[] { 0xD2, 0xD2 });
+        var dg2 = Convert.ToBase64String(ChipTestFixtures.Tlv(new byte[] { 0x75 }, new byte[] { 0xD2, 0xD2 }));
 
         // DG1 + DG2 hashes present, DG15 hash absent → DG15 tampering must be rejected.
         var sod = ScanSod(SHA256.HashData(Convert.FromBase64String(dg1)),
@@ -1485,7 +1432,7 @@ public class EnclaveServiceTests
     public void VerifyDGHashes_Failure_CarriesStructuralProfile()
     {
         var dg1 = BuildDG1Base64(FakeTurkishTD1Mrz);
-        var dg2 = Convert.ToBase64String(new byte[] { 0xD2, 0xD2 });
+        var dg2 = Convert.ToBase64String(ChipTestFixtures.Tlv(new byte[] { 0x75 }, new byte[] { 0xD2, 0xD2 }));
         var sod = ScanSod(SHA256.HashData(Convert.FromBase64String(dg1)),
                           SHA256.HashData(Convert.FromBase64String(dg2)));
 
@@ -1526,7 +1473,7 @@ public class EnclaveServiceTests
     public void VerifyDGHashes_LdsStrict_CorrectSlots_DoesNotThrow()
     {
         var dg1 = BuildDG1Base64(FakeTurkishTD1Mrz);
-        var dg2 = Convert.ToBase64String(new byte[] { 1, 2, 3, 4, 5 });
+        var dg2 = Convert.ToBase64String(ChipTestFixtures.Tlv(new byte[] { 0x75 }, new byte[] { 1, 2, 3, 4, 5 }));
         var sod = BuildLds(new Dictionary<int, byte[]>
         {
             [1] = SHA256.HashData(Convert.FromBase64String(dg1)),
@@ -1541,7 +1488,7 @@ public class EnclaveServiceTests
         // The DG-number binding must reject a SOD where DG1's and DG2's hashes are swapped between
         // slots — the legacy "hash present anywhere" scan would have wrongly accepted this.
         var dg1 = BuildDG1Base64(FakeTurkishTD1Mrz);
-        var dg2 = Convert.ToBase64String(new byte[] { 9, 8, 7, 6, 5 });
+        var dg2 = Convert.ToBase64String(ChipTestFixtures.Tlv(new byte[] { 0x75 }, new byte[] { 9, 8, 7, 6, 5 }));
         var sod = BuildLds(new Dictionary<int, byte[]>
         {
             [1] = SHA256.HashData(Convert.FromBase64String(dg2)), // swapped

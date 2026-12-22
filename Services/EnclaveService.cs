@@ -259,7 +259,29 @@ public class EnclaveService
             throw new RegistrationException(RegistrationStep.NonceVerification, "ERR_NONCE_VERIFICATION", ex.Message);
         }
 
-        // --- Step 4: Active Authentication ---
+        // --- Step 4: Passive Authentication (SOD/CSCA) ---
+        try
+        {
+            diag.Begin("Passive Auth");
+            var verified = PassiveAuth.Verify(payload.SOD, payload.DG1, payload.DG2, payload.DG15);
+            // Buradan sonraki her adım yalnız özeti tutan baytları okur.
+            payload.DG1 = Convert.ToBase64String(verified.Dg1);
+            payload.DG2 = Convert.ToBase64String(verified.Dg2);
+            payload.DG15 = verified.Dg15 == null ? "" : Convert.ToBase64String(verified.Dg15);
+            diag.Ok("Passive Auth", verified.Summary);
+        }
+        catch (Exception ex)
+        {
+            var paProfile = (ex as PassiveAuthException)?.Profile;
+            diag.Fail("Passive Auth", paProfile != null ? $"{ex.Message} [{paProfile}]" : ex.Message);
+            Console.WriteLine($"[Enclave] [{RegistrationStep.PassiveAuthentication}] adımında başarısız: {ex}");
+            throw new RegistrationException(RegistrationStep.PassiveAuthentication, "ERR_PASSIVE_AUTH", ex.Message)
+            {
+                Diagnostic = paProfile
+            };
+        }
+
+        // --- Step 5: Active Authentication (anahtar doğrulanmış DG15'ten) ---
         try
         {
             diag.Begin("Active Auth");
@@ -276,24 +298,6 @@ public class EnclaveService
             throw new RegistrationException(RegistrationStep.ActiveAuthentication, "ERR_ACTIVE_AUTH", ex.Message)
             {
                 Diagnostic = aaProfile
-            };
-        }
-
-        // --- Step 5: Passive Authentication (SOD/CSCA) ---
-        try
-        {
-            diag.Begin("Passive Auth");
-            var passiveAuthSummary = PassiveAuth.Verify(payload.SOD, payload.DG1, payload.DG2, payload.DG15);
-            diag.Ok("Passive Auth", passiveAuthSummary);
-        }
-        catch (Exception ex)
-        {
-            var paProfile = (ex as PassiveAuthException)?.Profile;
-            diag.Fail("Passive Auth", paProfile != null ? $"{ex.Message} [{paProfile}]" : ex.Message);
-            Console.WriteLine($"[Enclave] [{RegistrationStep.PassiveAuthentication}] adımında başarısız: {ex}");
-            throw new RegistrationException(RegistrationStep.PassiveAuthentication, "ERR_PASSIVE_AUTH", ex.Message)
-            {
-                Diagnostic = paProfile
             };
         }
 
@@ -389,7 +393,10 @@ public class EnclaveService
         {
             diag.Fail("DG1 Parse", ex.Message);
             Console.WriteLine($"[Enclave] [{RegistrationStep.Dg1Parsing}] adımında başarısız: {ex}");
-            throw new RegistrationException(RegistrationStep.Dg1Parsing, "ERR_DG1_PARSE", ex.Message);
+            throw new RegistrationException(RegistrationStep.Dg1Parsing, "ERR_DG1_PARSE", ex.Message)
+            {
+                Diagnostic = (ex as Dg1ParseException)?.Profile
+            };
         }
 
         // --- Step 7b: Card Expiry Check ---
@@ -1855,47 +1862,9 @@ string? partnerId = null;
     private static string Mask8(string? value) =>
         string.IsNullOrEmpty(value) ? "-" : (value.Length <= 8 ? value : value[..8] + "..");
 
-    internal byte[] ExtractPublicKeyFromDG15(byte[] dg15Bytes)
-    {
-        // DG15 ASN.1 structure:
-        // [0x6F] [length] [SubjectPublicKeyInfo]
-        // We need to unwrap the outer Application 15 tag (0x6F = 0x40 | 15)
-        
-        if (dg15Bytes.Length < 4) 
-            throw new Exception("DG15 çok kısa.");
-            
-        int offset = 0;
-        
-        // Check for Application tag 0x6F (Application 15)
-        if (dg15Bytes[offset] == 0x6F)
-        {
-            offset++;
-            // Parse length
-            int length;
-            if ((dg15Bytes[offset] & 0x80) == 0)
-            {
-                length = dg15Bytes[offset];
-                offset++;
-            }
-            else
-            {
-                int numBytes = dg15Bytes[offset] & 0x7F;
-                offset++;
-                length = 0;
-                for (int i = 0; i < numBytes; i++)
-                {
-                    length = (length << 8) | dg15Bytes[offset++];
-                }
-            }
-            
-            // Return the SubjectPublicKeyInfo (the content after the wrapper)
-            return dg15Bytes.Skip(offset).Take(length).ToArray();
-        }
-        
-        // If no wrapper, assume it's already SubjectPublicKeyInfo
-        return dg15Bytes;
-    }
-    
+    /// <summary>DG15 = 6F [uzunluk] [SubjectPublicKeyInfo]. Zarf birebir tutmazsa red.</summary>
+    internal byte[] ExtractPublicKeyFromDG15(byte[] dg15Bytes) => BerTlv.ReadExact(dg15Bytes, 0x6F);
+
     // --- ADAY DEĞERLENDİRME (final register) ---
 
     /// <summary>

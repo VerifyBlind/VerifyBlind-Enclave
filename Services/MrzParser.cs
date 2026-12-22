@@ -28,8 +28,8 @@ public static class MrzParser
 
         // Yalnızca TD1 (kimlik kartı, 3×30 = 90 karakter) desteklenir. TD3 (pasaport, 2×44 = 88)
         // DocumentPolicy tarafından zaten Step 5.5'te reddedilmiştir; buraya ulaşmaz.
-        if (mrzString.Length < 90)
-            throw new Exception($"Invalid MRZ length: {mrzString.Length}. Expected 90 (TD1).");
+        if (mrzString.Length != 90)
+            throw new Dg1ParseException($"mrz:length,len:{mrzString.Length}");
 
         // TD1 format (ID Card): 3 lines × 30 chars
         var line1 = mrzString.Substring(0, 30);
@@ -57,6 +57,8 @@ public static class MrzParser
         var policyVerdict = DocumentPolicy.Evaluate(issuingCountry, docType);
         if (policyVerdict != DocumentPolicy.Verdict.Accepted)
             throw new Exception($"Bu belge desteklenmemektedir (politika: {policyVerdict}).");
+
+        ValidateCheckDigits(mrzString);
 
         // Cinsiyet BİLEREK yazılmaz: kişiye ait bir alandır ve teşhise bir şey katmaz.
         Console.WriteLine($"[Enclave] DG1 Ayrıştırıldı: Ülke={issuingCountry}, Uyruk={nationality}");
@@ -167,63 +169,59 @@ public static class MrzParser
 
     /// <summary>
     /// Extracts MRZ string from DG1 TLV structure.
-    /// DG1 is BER-TLV: Tag 61 { Tag 5F1F { MRZ bytes } }
+    /// DG1 is BER-TLV: Tag 61 { Tag 5F1F { MRZ bytes } }. Yapı birebir tutmazsa red; yedek arama yok.
     /// </summary>
-    internal static string ExtractMrzFromDG1(byte[] dg1Bytes)
+    internal static string ExtractMrzFromDG1(byte[] dg1Bytes) =>
+        Encoding.ASCII.GetString(BerTlv.ReadExact(BerTlv.ReadExact(dg1Bytes, 0x61), 0x5F, 0x1F));
+
+    /// <summary>Okunamayan DG1 için yapısal teşhis (yalnız etiket ve uzunluk).</summary>
+    internal static string DescribeDg1Problem(string dg1Base64)
     {
         try
         {
-            var reader = new System.Formats.Asn1.AsnReader(dg1Bytes, System.Formats.Asn1.AsnEncodingRules.BER);
-            var outerTag = reader.PeekTag();
-            
-            // Expected DG1 Wrapper: Application Tag 1 (0x61)
-            if (outerTag.TagClass == System.Formats.Asn1.TagClass.Application && outerTag.TagValue == 1 && outerTag.IsConstructed)
-            {
-                var dg1Reader = reader.ReadSequence(outerTag);
-                while (dg1Reader.HasData)
-                {
-                    var innerTag = dg1Reader.PeekTag();
-                    // MRZ Content: Application Tag 31 (0x5F1F)
-                    if (innerTag.TagClass == System.Formats.Asn1.TagClass.Application && innerTag.TagValue == 31)
-                    {
-                        var mrzTagContent = dg1Reader.ReadEncodedValue();
-                        
-                        // Extract just the inner value (ignoring the 5F 1F XX header bytes)
-                        System.Formats.Asn1.AsnDecoder.ReadEncodedValue(
-                            mrzTagContent.Span,
-                            System.Formats.Asn1.AsnEncodingRules.BER,
-                            out int contentOffset,
-                            out int contentLength,
-                            out int bytesConsumed);
-                            
-                        return Encoding.ASCII.GetString(mrzTagContent.Span.Slice(contentOffset, contentLength).ToArray());
-                    }
-                    else
-                    {
-                        dg1Reader.ReadEncodedValue(); // Skip unknown/optional inner tags
-                    }
-                }
-            }
-            throw new Exception("Application Tag 0x61 or 0x5F1F missing in DG1 strict ASN.1 structure.");
+            return $"mrz:len:{ExtractMrzFromDG1(Convert.FromBase64String(dg1Base64)).Length}";
         }
-        catch (Exception ex)
+        catch (TlvFormatException ex) { return ex.Profile; }
+        catch (Exception ex) { return $"ex:{ex.GetType().Name}"; }
+    }
+
+    /// <summary>
+    /// TD1 kontrol haneleri (ICAO 9303-5): belge no, doğum tarihi, son geçerlilik, birleşik hane.
+    /// Tutmayanların yalnız ADI profile yazılır, değeri asla.
+    /// </summary>
+    internal static void ValidateCheckDigits(string td1)
+    {
+        var failed = new List<string>();
+        if (!CheckDigitMatches(td1.Substring(5, 9), td1[14])) failed.Add("doc");
+        if (!CheckDigitMatches(td1.Substring(30, 6), td1[36])) failed.Add("dob");
+        if (!CheckDigitMatches(td1.Substring(38, 6), td1[44])) failed.Add("exp");
+        var composite = td1.Substring(5, 25) + td1.Substring(30, 7) + td1.Substring(38, 7) + td1.Substring(48, 11);
+        if (!CheckDigitMatches(composite, td1[59])) failed.Add("comp");
+
+        // int.Parse hatası değeri mesajına koyar; tarih dışı içerik oraya ulaşmadan burada reddedilir.
+        if (!td1.Substring(30, 6).All(char.IsAsciiDigit)) failed.Add("dob-nondigit");
+        if (!td1.Substring(38, 6).All(char.IsAsciiDigit)) failed.Add("exp-nondigit");
+
+        if (failed.Count > 0)
+            throw new Dg1ParseException($"mrz:check-digit,bad:{string.Join("+", failed)}");
+    }
+
+    private static bool CheckDigitMatches(string field, char digit)
+    {
+        int sum = 0;
+        for (int i = 0; i < field.Length; i++)
         {
-            Console.WriteLine($"[Enclave] DG1 için ASN.1 ayrıştırma hatası: {ex.Message}. Regex ham çözmeye geçiliyor.");
-            // Ultimate Substring Fallback for Malformed/Debug cases
-            var raw = Encoding.ASCII.GetString(dg1Bytes);
-            // ICAO MRZ is either 88 or 90 characters, containing only A-Z, 0-9, and <
-            var match = System.Text.RegularExpressions.Regex.Match(raw, @"[A-Z0-9<]{88,90}");
-            if (match.Success)
+            int value = field[i] switch
             {
-                Console.WriteLine($"[Enclave] DG1 Yedek: Regex {match.Length} karakterlik MRZ başarıyla çıkardı.");
-                return match.Value;
-            }
-            if (raw.Trim().Length >= 88)
-            {
-                return raw.Trim(); 
-            }
-            throw new Exception($"Could not extract MRZ from DG1 using ASN.1 strict parser or Regex fallback: {ex.Message}");
+                '<' => 0,
+                >= '0' and <= '9' => field[i] - '0',
+                >= 'A' and <= 'Z' => field[i] - 'A' + 10,
+                _ => -1
+            };
+            if (value < 0) return false;
+            sum += value * (i % 3 == 0 ? 7 : i % 3 == 1 ? 3 : 1);
         }
+        return digit == '0' + sum % 10;
     }
 
     /// <summary>

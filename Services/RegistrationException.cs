@@ -114,6 +114,13 @@ public class PassiveAuthException : Exception
     public PassiveAuthException(string message) : base(message) { }
 }
 
+/// <summary>DG1/MRZ ayrıştırma reddi — yapısal profil taşır, MRZ içeriği taşımaz.</summary>
+public class Dg1ParseException : Exception
+{
+    public string Profile { get; }
+    public Dg1ParseException(string profile) : base($"DG1 ayrıştırılamadı ({profile}).") => Profile = profile;
+}
+
 /// <summary>
 /// Biyometrik eşik-altı reddi. Skoru taşır → red skoru relay metriğine (ZK-güvenli skaler) yansıtılabilir.
 /// </summary>
