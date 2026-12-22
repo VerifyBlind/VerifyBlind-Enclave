@@ -1641,7 +1641,7 @@ public class EnclaveServiceTests
     /// </summary>
     private LoginRequest BuildLoginRequestReachingFaceGate(
         string tckn, string faceRefB64, LoginFaceProof? faceProof = null,
-        object? validations = null, bool partnerIsTest = false, int? loginMoves = null)
+        object? validations = null, bool partnerIsTest = false, int? loginMoves = null, long clockSkewSec = 0)
     {
         var (_, reqPublicKey) = VerifyBlind.Core.Crypto.CryptoUtils.GenerateRsaKeyPair();
         var (userPrivKey, userPubKey) = VerifyBlind.Core.Crypto.CryptoUtils.GenerateRsaKeyPair();
@@ -1678,7 +1678,7 @@ public class EnclaveServiceTests
         var (aesCipher, aesKey, _) = VerifyBlind.Core.Crypto.CryptoUtils.AesEncrypt(inner);
         _enclaveKeys.Setup(k => k.DecryptWithEnclaveKey(It.IsAny<string>())).Returns(aesKey);
 
-        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds() + clockSkewSec;
         // Kanonik mesaj enclave'deki ile BYTE-BYTE aynı olmalı: "VBLOK1|{nonce}|{pk_hash}|{ts}".
         var hokSig = VerifyBlind.Core.Crypto.CryptoUtils.SignData(
             $"VBLOK1|{sharedNonce}|{pkHash}|{ts}", userPrivKey);
@@ -2187,6 +2187,17 @@ public class EnclaveServiceTests
         Assert.Equal("ERR_LOGIN_FACE_MISMATCH", ex.ErrorCode);
         // Skor kullanıcıya giden metne SIZMAMALI: bu mesaj relay üzerinden Sentry'ye + DB'ye gider.
         Assert.DoesNotContain("0.05", ex.Message);
+    }
+
+    [Theory]
+    [InlineData(600)]
+    [InlineData(-1200)]
+    public async Task LoginAsync_PhoneClockOutsideWindow_ThrowsDeviceClock(long skewSec)
+    {
+        var request = BuildLoginRequestReachingFaceGate(RealTckn, SomeFaceRef, faceProof: ValidFaceProof(), clockSkewSec: skewSec);
+
+        var ex = await Assert.ThrowsAsync<DeviceClockException>(() => _service.LoginAsync(request, new DiagLog()));
+        Assert.Equal("ERR_DEVICE_CLOCK", ex.ErrorCode);
     }
 
     [Fact]

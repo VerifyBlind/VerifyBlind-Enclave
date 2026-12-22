@@ -58,4 +58,8 @@ public static class EnclaveErrorCodes
     /// test partnerlerinde (demo uygulamaları, test.verifyblind.com) geçer; gerçek partnerde
     /// doğrulanmış kişi gibi görünmesin diye reddedilir.</summary>
     public const string DemoCardTestOnly      = "ERR_DEMO_CARD_TEST_ONLY";
+
+    /// <summary>Telefon saati izin verilen pencerenin dışında (girişte cihaz imzasının zamanı).
+    /// Kullanıcı durumu: saat otomatiğe alınınca düzelir.</summary>
+    public const string DeviceClock           = "ERR_DEVICE_CLOCK";
 }

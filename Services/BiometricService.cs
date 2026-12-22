@@ -171,7 +171,7 @@ namespace VerifyBlind.Enclave.Services
         {
             try
             {
-                using var source = Image.Load<Rgb24>(imageBytes);
+                using var source = Image.Load<Rgb24>(ImageDecoding.Options, imageBytes);
                 var face = _aligner.DetectFace(source);
                 if (face == null) return null;
                 return new FaceObservation(face.Landmarks, face.X, face.Y, face.W, face.H,
@@ -189,7 +189,7 @@ namespace VerifyBlind.Enclave.Services
         {
             if (!_isLoaded)
                 throw new InvalidOperationException("Biyometrik Doğrulama Başarısız: YZ Modeli (w600k_r50.onnx) bulunamadı.");
-            using var source = Image.Load<Rgb24>(imageBytes);
+            using var source = Image.Load<Rgb24>(ImageDecoding.Options, imageBytes);
             using var aligned = FaceAligner.AlignWith(source, landmarks);
             return EmbeddingOf(aligned);
         }
@@ -201,7 +201,7 @@ namespace VerifyBlind.Enclave.Services
             // YuNet 5-nokta hizalama → ArcFace kanonik 112x112. Hem DG2 hem selfie aynı güvenli
             // enclave-tarafı boru hattından geçer (istemciye güvenilmez). Yüz bulunamazsa
             // FaceAligner merkez-kare kırpmaya düşer.
-            using (var source = Image.Load<Rgb24>(imageBytes))
+            using (var source = Image.Load<Rgb24>(ImageDecoding.Options, imageBytes))
             using (var image = _aligner.Align(source))
             {
                 return EmbeddingOf(image);

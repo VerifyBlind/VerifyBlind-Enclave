@@ -968,7 +968,7 @@ string? partnerId = null;
                 request.UserSigTimestamp < nowSec - SkewPastSec)
             {
                 diag.Fail("Holder-of-Key", $"timestamp pencere dışı: ts={request.UserSigTimestamp}, now={nowSec}");
-                throw new Exception("Holder-of-key doğrulaması başarısız: zaman damgası geçersiz.");
+                throw new DeviceClockException("Holder-of-key doğrulaması başarısız: zaman damgası geçersiz.");
             }
 
             // Kanonik mesaj — mobil imzalayıcıyla BYTE-BYTE aynı olmalı (reqNonce==innerNonce==cihaz nonce,

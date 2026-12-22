@@ -161,7 +161,7 @@ namespace VerifyBlind.Enclave.Services
 
         private static DenseTensor<float> BuildTensor(byte[] jpeg)
         {
-            using var image = Image.Load<Rgb24>(jpeg);
+            using var image = Image.Load<Rgb24>(ImageDecoding.Options, jpeg);
             image.Mutate(x => x.Resize(80, 80));
 
             var tensor = new DenseTensor<float>(new[] { 1, 3, 80, 80 });

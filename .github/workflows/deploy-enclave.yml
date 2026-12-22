@@ -222,6 +222,9 @@ jobs:
         # eskisi gerekirse EIF yeniden üretilebilir: build reproducible, aynı commit aynı PCR0'ı
         # verir. Silinen release bilgi kaybı DEĞİL; PCR0 imza geçmişi zaten pcr0_signatures.json'da.
         #
+        # Adında [LIVE] geçenler (deploy betiği canlıya alırken işaretler) HİÇ silinmez: sunucudaki
+        # EIF kaybolursa indirilecek tek kopya odur.
+        #
         # Asla fail etmez: budama temizlik işi, başarısızlığı yeni EIF'i geçersiz kılmaz.
         if: always()
         continue-on-error: true
@@ -229,8 +232,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           KEEP=20
-          old=$(gh release list --limit 300 --json tagName,createdAt \
-                  --jq "sort_by(.createdAt) | reverse | .[${KEEP}:] | .[].tagName")
+          old=$(gh release list --limit 300 --json tagName,createdAt,name \
+                  --jq "map(select(.name | contains(\"[LIVE]\") | not)) | sort_by(.createdAt) | reverse | .[${KEEP}:] | .[].tagName")
           if [ -z "$old" ]; then
             echo "Budanacak release yok (toplam <= $KEEP)."
             exit 0

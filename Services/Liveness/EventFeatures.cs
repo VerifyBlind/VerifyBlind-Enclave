@@ -37,7 +37,7 @@ namespace VerifyBlind.Enclave.Services.Liveness
         {
             try
             {
-                using var source = Image.Load<Rgb24>(imageBytes);
+                using var source = Image.Load<Rgb24>(ImageDecoding.Options, imageBytes);
                 using var aligned = FaceAligner.AlignWith(source, landmarks);
                 var luma = new byte[Size * Size];
                 aligned.ProcessPixelRows(acc =>
