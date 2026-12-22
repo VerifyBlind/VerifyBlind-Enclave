@@ -260,6 +260,7 @@ public class EnclaveService
         }
 
         // --- Step 4: Passive Authentication (SOD/CSCA) ---
+        string sodContentHashHex;
         try
         {
             diag.Begin("Passive Auth");
@@ -268,6 +269,7 @@ public class EnclaveService
             payload.DG1 = Convert.ToBase64String(verified.Dg1);
             payload.DG2 = Convert.ToBase64String(verified.Dg2);
             payload.DG15 = verified.Dg15 == null ? "" : Convert.ToBase64String(verified.Dg15);
+            sodContentHashHex = verified.SignedContentHashHex;
             diag.Ok("Passive Auth", verified.Summary);
         }
         catch (Exception ex)
@@ -414,7 +416,8 @@ public class EnclaveService
 
         // --- Step 8: ID Generation (before signing so IDs are embedded in the ticket) ---
         // person_id = hex(SHA256(HMAC(TCKN_Person_id)))
-        // card_id   = hex(SHA256(HMAC(hex(SHA256(SOD))_Card_id)))  — SOD-based, globally unique
+        // card_id   = hex(SHA256(HMAC(hex(SHA256(SOD imzalı içeriği))_Card_id))) — karta özgü. Ham SOD
+        // KULLANILMAZ: imzasız alanları değiştirilerek aynı karta yeni card_id üretilebilirdi.
         // Both are stored in the signed ticket; Login reads them directly without recomputing.
         //
         // Kimlik-HMAC sırrı burada yüklenmeli — ID üretiminden ÖNCE. (Ticket-MAC sırrı aşağıda,
@@ -422,16 +425,9 @@ public class EnclaveService
         await _idHmac.EnsureSecretLoadedAsync(request.IdentityHmacSecretWrapped);
 
         string personId, cardId;
-        string countSodHashHex = "";
         try
         {
             diag.Begin("ID Generation");
-            // SOD hash as hex — used as input for card_id derivation
-            var sodHashHex = Convert.ToHexString(
-                System.Security.Cryptography.SHA256.HashData(Convert.FromBase64String(payload.SOD))
-            ).ToLowerInvariant();
-            countSodHashHex = sodHashHex;
-
             // HMAC artık enclave İÇİNDE hesaplanıyor (IdentityHmacService) — eskiden KMS GenerateMac
             // çağrısıydı ve ~60ms ağ gecikmesi taşıdığı için iki çağrı paralelleştiriliyordu.
             // Artık mikrosaniyelik yerel işlem → paralelleştirme gereksiz, düz akış daha okunur.
@@ -453,7 +449,7 @@ public class EnclaveService
                 Console.WriteLine("[Enclave] Geçerli TCKN yok → person_id üretilmedi (boş bırakıldı).");
             }
 
-            var cIdHmac = _idHmac.ComputeHmac($"{sodHashHex}_Card_id");
+            var cIdHmac = _idHmac.ComputeHmac($"{sodContentHashHex}_Card_id");
             cardId = Convert.ToHexString(
                 System.Security.Cryptography.SHA256.HashData(Convert.FromBase64String(cIdHmac))
             ).ToLowerInvariant();
@@ -525,7 +521,7 @@ public class EnclaveService
             // Tekil sayım (spec 2026-11-09): kart + (geçerli TCKN varsa) kişi. Hata kaydı ASLA bozmaz.
             if (_countStore != null && !request.SkipCount)
             {
-                try { _countStore.RecordRegister(ticketPayload.TCKN, countSodHashHex); }
+                try { _countStore.RecordRegister(ticketPayload.TCKN, sodContentHashHex); }
                 catch (Exception ex) { Console.WriteLine($"[Enclave] Tekil sayım atlandı: {ex.GetType().Name}"); }
             }
 

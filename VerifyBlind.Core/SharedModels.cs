@@ -305,7 +305,7 @@ public class TicketPayload
     /// <summary>
     /// Computed once at registration by the Enclave, signed into the ticket.
     /// Login reads directly — no recomputation needed.
-    /// CardId = hex(SHA256(HMAC(hex(SHA256(SOD))_Card_id)))
+    /// CardId = hex(SHA256(HMAC(hex(SHA256(SOD imzalı içeriği))_Card_id)))
     /// </summary>
     public string CardId { get; set; } = string.Empty;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

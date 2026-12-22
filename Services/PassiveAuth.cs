@@ -16,8 +16,11 @@ public static class PassiveAuth
     /// <summary>
     /// Özeti SOD'a karşı doğrulanmış baytlar. DG1, DG2 ve DG15 yalnız buradan okunmalı.
     /// Summary relay'de görünen kısa özettir (ör. "DG1:LDS DG2:LDS DG15:LDS").
+    /// SignedContentHashHex, SOD'un yalnız imzalı içeriğinin (LDSSecurityObject) SHA-256'sıdır; kart izi
+    /// (card_id, sayım) bundan türer. SOD'un imzasız alanları değişse de aynı kalır.
     /// </summary>
-    internal sealed record VerifiedDataGroups(byte[] Dg1, byte[] Dg2, byte[]? Dg15, string Summary);
+    internal sealed record VerifiedDataGroups(
+        byte[] Dg1, byte[] Dg2, byte[]? Dg15, string Summary, string SignedContentHashHex);
 
     // Cache for Trusted Certificates by Country (e.g., "TUR" -> Collection)
     private static readonly ConcurrentDictionary<string, System.Security.Cryptography.X509Certificates.X509Certificate2Collection> _countryCertsCache = new();
@@ -225,8 +228,7 @@ Console.WriteLine($"[Enclave] SOD Doğrulaması Başarısız: {ex}");
     }
 
     /// <summary>
-    /// 0x77 zarfını açar, içteki ContentInfo'yu döner. card_id ham SOD baytlarından türer: zarf dışı ya
-    /// da fazla bayt kabul edilirse aynı kart birden çok card_id üretir.
+    /// 0x77 zarfını açar, içteki ContentInfo'yu döner. Zarf dışı ya da fazla bayt kabul edilmez.
     /// </summary>
     private static byte[] UnwrapSod(byte[] sod)
     {
@@ -281,7 +283,9 @@ Console.WriteLine($"[Enclave] SOD Doğrulaması Başarısız: {ex}");
             summary.Add("DG15:" + dg15Match);
         }
 
-        return new VerifiedDataGroups(dg1, dg2, dg15, string.Join(" ", summary)); // e.g. "DG1:LDS DG2:LDS DG15:LDS" (LDS=strict slot, scan=fallback)
+        // Summary e.g. "DG1:LDS DG2:LDS DG15:LDS" (LDS=strict slot, scan=fallback)
+        return new VerifiedDataGroups(dg1, dg2, dg15, string.Join(" ", summary),
+            Convert.ToHexString(HashWith("SHA-256", sodContent)).ToLowerInvariant());
     }
 
     /// <summary>
